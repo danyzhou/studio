@@ -1,3 +1,47 @@
-export default function Home() {
-  return <></>;
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import ProductCard from "@/components/products/product-card";
+import { getFeaturedProducts } from "@/lib/mock-data";
+import Image from "next/image";
+
+export default function HomePage() {
+  const featuredProducts = getFeaturedProducts(3);
+
+  return (
+    <div className="space-y-16">
+      {/* Hero Section */}
+      <section className="relative h-[60vh] min-h-[400px] rounded-lg overflow-hidden shadow-xl flex items-center justify-center text-center p-8 bg-gradient-to-br from-primary to-secondary">
+        <Image 
+          src="https://placehold.co/1200x600.png" 
+          alt="Abstract perfume background"
+          layout="fill"
+          objectFit="cover"
+          quality={75}
+          className="opacity-30"
+          data-ai-hint="abstract perfume"
+        />
+        <div className="relative z-10">
+          <h1 className="font-headline text-5xl md:text-7xl font-bold text-accent-foreground mb-6 leading-tight">
+            Scent Boutique
+          </h1>
+          <p className="font-body text-xl md:text-2xl text-primary-foreground mb-8 max-w-2xl mx-auto">
+            Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.
+          </p>
+          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
+            <Link href="/products">Explore Collection</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Featured Products Section */}
+      <section>
+        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Featured Perfumes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
 }
