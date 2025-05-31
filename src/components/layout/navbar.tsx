@@ -27,15 +27,14 @@ const navLabels = {
   products: { en: 'Products', es: 'Productos', zh: '产品', fr: 'Produits', de: 'Produkte' },
   recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlungen' },
   contact: { en: 'Contact', es: 'Contacto', zh: '联系我们', fr: 'Contact', de: 'Kontakt' },
-  // Admin link removed from general navigation
 };
 
 const brandTitleLabels = {
-  en: 'Scent Boutique',
-  es: 'Boutique de Aromas',
-  zh: '香水精品店',
-  fr: 'Boutique de Parfums',
-  de: 'Duft-Boutique',
+  en: 'shibel',
+  es: 'shibel',
+  zh: 'shibel',
+  fr: 'shibel',
+  de: 'shibel',
 };
 
 const languageSwitcherLabels = {

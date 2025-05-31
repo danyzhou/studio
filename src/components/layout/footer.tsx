@@ -5,7 +5,7 @@ const Footer = () => {
     <footer className="bg-secondary text-secondary-foreground py-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="mb-6">
-          <p className="font-headline text-xl">Scent Boutique</p>
+          <p className="font-headline text-xl">shibel</p>
           <p className="text-sm">Your destination for exquisite fragrances.</p>
         </div>
         <div className="flex justify-center space-x-6 mb-6">
@@ -20,7 +20,7 @@ const Footer = () => {
           </a>
         </div>
         <p className="text-sm">
-          &copy; {new Date().getFullYear()} Scent Boutique. All rights reserved.
+          &copy; {new Date().getFullYear()} shibel. All rights reserved.
         </p>
       </div>
     </footer>

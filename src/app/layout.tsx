@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import SiteLayout from '@/components/layout/site-layout';
 
 export const metadata: Metadata = {
-  title: 'Scent Boutique',
+  title: 'shibel',
   description: 'Discover your signature scent.',
 };
 

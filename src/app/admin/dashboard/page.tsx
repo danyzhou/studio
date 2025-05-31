@@ -11,7 +11,7 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="font-headline text-4xl font-bold">管理后台</h1>
           <p className="text-lg text-muted-foreground">
-            欢迎来到 Scent Boutique 控制面板。
+            欢迎来到 shibel 控制面板。
           </p>
         </div>
         <Button variant="outline" asChild>
