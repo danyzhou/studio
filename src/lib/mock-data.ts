@@ -9,7 +9,7 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
-  Timestamp, // Timestamp is used for instanceof check or .toDate()
+  Timestamp,
   query,
   where,
   limit as firestoreLimit,
@@ -24,38 +24,52 @@ const mapDocToProduct = (docId: string, data: any): Product => {
     name: data.name || '',
     brand: data.brand || '',
     description: data.description || '',
-    longDescription: data.longDescription, // Optional, can be undefined
+    longDescription: data.longDescription || undefined,
     price: typeof data.price === 'number' ? data.price : 0,
-    imageUrl: data.imageUrl || '',
-    imageHint: data.imageHint, // Optional
+    imageUrl: data.imageUrl || 'https://placehold.co/600x800.png?text=No+Image', // Default placeholder
+    imageHint: data.imageHint || undefined,
     scentProfile: Array.isArray(data.scentProfile) ? data.scentProfile : [],
-    topNotes: Array.isArray(data.topNotes) ? data.topNotes : undefined,
-    heartNotes: Array.isArray(data.heartNotes) ? data.heartNotes : undefined,
-    baseNotes: Array.isArray(data.baseNotes) ? data.baseNotes : undefined,
-    ingredients: Array.isArray(data.ingredients) ? data.ingredients : undefined,
+    topNotes: Array.isArray(data.topNotes) ? (data.topNotes.length > 0 ? data.topNotes : undefined) : undefined,
+    heartNotes: Array.isArray(data.heartNotes) ? (data.heartNotes.length > 0 ? data.heartNotes : undefined) : undefined,
+    baseNotes: Array.isArray(data.baseNotes) ? (data.baseNotes.length > 0 ? data.baseNotes : undefined) : undefined,
+    ingredients: Array.isArray(data.ingredients) ? (data.ingredients.length > 0 ? data.ingredients : undefined) : undefined,
     stock: typeof data.stock === 'number' ? data.stock : 0,
     isActive: typeof data.isActive === 'boolean' ? data.isActive : false,
     reviews: (Array.isArray(data.reviews) ? data.reviews : []).map((r: any) => {
       let dateStr: string;
       if (r.date?.toDate && typeof r.date.toDate === 'function') { // Check for Firestore Timestamp
-        dateStr = r.date.toDate().toISOString();
+        try {
+          dateStr = r.date.toDate().toISOString();
+        } catch (e) {
+          dateStr = new Date(0).toISOString(); // Fallback for invalid timestamp
+        }
       } else if (typeof r.date === 'string') {
-        dateStr = r.date;
+        // Attempt to parse and re-format to ensure it's a valid ISO string
+        try {
+          dateStr = new Date(r.date).toISOString();
+          if (dateStr === "Invalid Date") { // Check if parsing failed
+             dateStr = new Date(0).toISOString(); // Fallback for invalid date string
+          }
+        } catch (e) {
+          dateStr = new Date(0).toISOString(); // Fallback for unparseable date string
+        }
       } else if (r.date instanceof Date) {
-        dateStr = r.date.toISOString();
-      }
-      else {
-        // Fallback for unexpected date format, or if date is missing
-        dateStr = new Date(0).toISOString(); // Or consider '' or null based on how you want to handle invalid dates
+         try {
+          dateStr = r.date.toISOString();
+        } catch (e) {
+          dateStr = new Date(0).toISOString(); // Fallback for invalid Date object
+        }
+      } else {
+        dateStr = new Date(0).toISOString(); // Fallback for missing or unexpected date format
       }
       return {
-        id: r.id || '', // Embedded reviews might not have a Firestore-generated ID
-        author: r.author || '',
-        rating: typeof r.rating === 'number' ? r.rating : 0,
+        id: r.id || String(Math.random().toString(36).substr(2, 9)), // Generate a mock ID if missing
+        author: r.author || 'Anonymous',
+        rating: typeof r.rating === 'number' && r.rating >=0 && r.rating <=5 ? r.rating : 0,
         comment: r.comment || '',
         date: dateStr,
       } as Review;
-    }),
+    }).filter(review => review.id && review.author), // Ensure reviews have basic validity
   };
 };
 
@@ -73,6 +87,10 @@ export const getAllProducts = async (): Promise<Product[]> => {
 };
 
 export const getProductById = async (id: string): Promise<Product | null> => {
+  if (!id) {
+    console.error("Error: Product ID is undefined or empty.");
+    return null;
+  }
   try {
     const productDocRef = doc(db, PRODUCTS_COLLECTION, id);
     const docSnap = await getDoc(productDocRef);
@@ -91,22 +109,26 @@ export const getProductById = async (id: string): Promise<Product | null> => {
 export const addProduct = async (productData: NewProductData): Promise<Product | null> => {
   try {
     const productsCollection = collection(db, PRODUCTS_COLLECTION);
-    // Ensure reviews are structured correctly if provided, default to empty array
     const dataToSave = {
       ...productData,
+      // Ensure reviews are structured correctly if provided, default to empty array
       reviews: (productData.reviews || []).map(review => ({
         ...review,
-        // If review.date is a string, it's fine. If it's a Date object, Firestore handles conversion.
-        // If it's already a Firestore Timestamp, it's also fine.
-        // For consistency, ensure dates are strings or Timestamps before saving if coming from complex sources.
-        // Here, we assume `NewProductData` provides `date` as string.
+        date: review.date ? new Date(review.date).toISOString() : new Date().toISOString(), // Ensure date is ISO string
+        id: review.id || String(Math.random().toString(36).substr(2, 9)), // Ensure review ID
       })),
+      // Ensure optional array fields are either arrays or not present (Firestore handles undefined well)
+      topNotes: productData.topNotes && productData.topNotes.length > 0 ? productData.topNotes : undefined,
+      heartNotes: productData.heartNotes && productData.heartNotes.length > 0 ? productData.heartNotes : undefined,
+      baseNotes: productData.baseNotes && productData.baseNotes.length > 0 ? productData.baseNotes : undefined,
+      ingredients: productData.ingredients && productData.ingredients.length > 0 ? productData.ingredients : undefined,
+      imageHint: productData.imageHint || undefined,
+      longDescription: productData.longDescription || undefined,
     };
     const docRef = await addDoc(productsCollection, dataToSave);
-    // Return the newly created product, matching the Product type structure
-    const newProduct = await getDoc(docRef);
-    if (newProduct.exists()) {
-        return mapDocToProduct(newProduct.id, newProduct.data());
+    const newProductSnap = await getDoc(docRef);
+    if (newProductSnap.exists()) {
+        return mapDocToProduct(newProductSnap.id, newProductSnap.data());
     }
     return null;
   } catch (error) {
@@ -116,9 +138,25 @@ export const addProduct = async (productData: NewProductData): Promise<Product |
 };
 
 export const updateProduct = async (productId: string, updates: Partial<Omit<Product, 'id'>>): Promise<Product | null> => {
+  if (!productId) {
+    console.error("Error: Product ID is undefined or empty for update.");
+    return null;
+  }
   try {
     const productDocRef = doc(db, PRODUCTS_COLLECTION, productId);
-    await updateDoc(productDocRef, updates);
+    // Ensure optional array fields are handled correctly:
+    // If an empty array is passed for an optional field that should be removed, Firestore might store an empty array.
+    // If `undefined` is passed, it should remove the field if it exists, or do nothing if it doesn't.
+    // The current `Product` type expects `string[] | undefined`.
+    const updateData: Partial<Omit<Product, 'id'>> = { ...updates };
+    updateData.topNotes = updates.topNotes && updates.topNotes.length > 0 ? updates.topNotes : undefined;
+    updateData.heartNotes = updates.heartNotes && updates.heartNotes.length > 0 ? updates.heartNotes : undefined;
+    updateData.baseNotes = updates.baseNotes && updates.baseNotes.length > 0 ? updates.baseNotes : undefined;
+    updateData.ingredients = updates.ingredients && updates.ingredients.length > 0 ? updates.ingredients : undefined;
+    updateData.longDescription = updates.longDescription || undefined;
+    updateData.imageHint = updates.imageHint || undefined;
+
+    await updateDoc(productDocRef, updateData);
     const updatedDoc = await getDoc(productDocRef);
     if (updatedDoc.exists()) {
       return mapDocToProduct(updatedDoc.id, updatedDoc.data());
@@ -131,6 +169,10 @@ export const updateProduct = async (productId: string, updates: Partial<Omit<Pro
 };
 
 export const deleteProduct = async (productId: string): Promise<boolean> => {
+  if (!productId) {
+    console.error("Error: Product ID is undefined or empty for delete.");
+    return false;
+  }
   try {
     const productDocRef = doc(db, PRODUCTS_COLLECTION, productId);
     await deleteDoc(productDocRef);
@@ -144,8 +186,7 @@ export const deleteProduct = async (productId: string): Promise<boolean> => {
 export const updateProductStock = async (productId: string, newStock: number): Promise<Product | null> => {
   if (newStock < 0) {
     console.error("Stock cannot be negative.");
-    // Potentially throw new Error("Stock cannot be negative.");
-    return null; 
+    return null;
   }
   return updateProduct(productId, { stock: newStock });
 };
@@ -160,7 +201,7 @@ export const toggleProductActive = async (productId: string, currentIsActive: bo
 // This initial productsData can be used to seed the database if needed, but will not be used for runtime data.
 const initialProductsData_DO_NOT_USE_FOR_RUNTIME: Product[] = [
     {
-    id: '1', // This ID is for mock purposes; Firestore will generate its own.
+    id: '1',
     name: 'Ephemeral Bloom',
     brand: 'Aura Fragrances',
     description: 'A delicate floral scent with a hint of morning dew.',
@@ -312,14 +353,14 @@ export const getFeaturedProducts = async (count: number = 3): Promise<Product[]>
 
 export const getUniqueBrands = async (): Promise<string[]> => {
   const products = await getAllProducts();
-  const brands = new Set(products.map(p => p.brand).filter(Boolean)); // filter(Boolean) to remove empty strings
-  return Array.from(brands);
+  const brands = new Set(products.map(p => p.brand).filter(Boolean));
+  return Array.from(brands).sort();
 };
 
 export const getUniqueScentProfiles = async (): Promise<string[]> => {
   const products = await getAllProducts();
   const profiles = new Set(products.flatMap(p => p.scentProfile).filter(Boolean));
-  return Array.from(profiles);
+  return Array.from(profiles).sort();
 };
 
 export const productCategories = [
@@ -334,9 +375,16 @@ export const getProductsByCategory = async (categoryName: string, count: number 
   const category = productCategories.find(cat => cat.name === categoryName);
   if (!category) return [];
 
-  const allProducts = await getAllProducts(); // This fetches all products then filters client-side.
-                                          // For performance with large datasets, this query should be more targeted
-                                          // e.g., using 'array-contains-any' if scent profiles are suitable for that.
+  // Firestore does not directly support querying for documents where an array field contains ANY of a list of values
+  // if the list of values is dynamic and large, without multiple 'array-contains' clauses combined with OR (which is limited).
+  // A common workaround for this specific scenario (many-to-many, category to scent profiles) is to:
+  // 1. Fetch all products and filter client-side (as done here, suitable for smaller datasets).
+  // 2. Denormalize data: Add a `categories` array field to each product document in Firestore.
+  //    Then query `where("categories", "array-contains", categoryName)`.
+  // 3. Use a more complex data modeling/search solution (e.g., Algolia, Typesense) for advanced filtering.
+
+  // For this prototype, client-side filtering after fetching all active products is acceptable.
+  const allProducts = await getAllProducts();
   const categoryProducts = allProducts.filter(product =>
     product.isActive && product.scentProfile.some(profile => category.profiles.includes(profile))
   );
@@ -348,32 +396,34 @@ export const getProductsByCategory = async (categoryName: string, count: number 
 export const seedDatabase = async () => {
   console.log("Seeding database with initialProductsData_DO_NOT_USE_FOR_RUNTIME...");
   const productsCollectionRef = collection(db, PRODUCTS_COLLECTION);
-  
-  // Optional: Check if collection is empty or if specific products already exist
+
   const currentDocs = await getDocs(query(productsCollectionRef, firestoreLimit(1)));
   if (!currentDocs.empty) {
-     console.log("Products collection is not empty. Skipping seed to avoid duplicates.");
-     // return; // Uncomment to prevent re-seeding
+     console.log("Products collection is not empty. Skipping seed to avoid duplicates (or clear collection manually first).");
+     // return;
   }
 
   for (const product of initialProductsData_DO_NOT_USE_FOR_RUNTIME) {
-    const { id, ...dataToSeed } = product; // Exclude the mock 'id'
-    
-    // Ensure dates in reviews are in ISO string format for consistent seeding as strings
+    const { id, ...dataToSeed } = product;
+
     const reviewsToSeed = dataToSeed.reviews.map(r => ({
         ...r,
-        date: typeof r.date === 'string' ? r.date : new Date(r.date).toISOString()
+        date: typeof r.date === 'string' ? r.date : new Date(r.date).toISOString() // Ensure ISO string
     }));
 
     const productToSaveInDb = {
         ...dataToSeed,
-        reviews: reviewsToSeed
+        reviews: reviewsToSeed,
+        // Ensure optional array fields are undefined if empty, or the array itself
+        topNotes: dataToSeed.topNotes && dataToSeed.topNotes.length > 0 ? dataToSeed.topNotes : undefined,
+        heartNotes: dataToSeed.heartNotes && dataToSeed.heartNotes.length > 0 ? dataToSeed.heartNotes : undefined,
+        baseNotes: dataToSeed.baseNotes && dataToSeed.baseNotes.length > 0 ? dataToSeed.baseNotes : undefined,
+        ingredients: dataToSeed.ingredients && dataToSeed.ingredients.length > 0 ? dataToSeed.ingredients : undefined,
+        longDescription: dataToSeed.longDescription || undefined,
+        imageHint: dataToSeed.imageHint || undefined,
     };
 
     try {
-      // You could use product.name or another unique field as document ID if you want predictable IDs
-      // await setDoc(doc(productsCollectionRef, product.name.replace(/\s+/g, '-').toLowerCase()), productToSaveInDb);
-      // Or let Firestore auto-generate IDs:
       await addDoc(productsCollectionRef, productToSaveInDb);
       console.log(`Added product: ${dataToSeed.name}`);
     } catch (e) {
@@ -383,10 +433,17 @@ export const seedDatabase = async () => {
   console.log("Database seeding completed or skipped.");
 };
 */
-// To run seedDatabase: You could call this from a temporary page or a script.
-// For example, create a temporary admin page that has a button to call seedDatabase().
-// Make sure your Firestore security rules allow writes during seeding.
-// Example: seedDatabase().then(() => console.log('Seeding finished/checked.')).catch(e => console.error('Seeding error', e));
-
-
-    
+// To run seedDatabase:
+// 1. Uncomment the function.
+// 2. Temporarily call it from a page (e.g., `useEffect` in `src/app/page.tsx` but ensure it runs only once).
+//    Or create a dedicated script.
+//    Example (in a temp component/page):
+//    useEffect(() => {
+//      const doSeed = async () => {
+//        await seedDatabase();
+//      };
+//      // doSeed(); // Call it once, then comment out
+//    }, []);
+// 3. Ensure Firestore security rules allow writes.
+// 4. Check Firebase console to see if data is populated.
+// 5. Comment out or remove the call to `seedDatabase` after it runs.

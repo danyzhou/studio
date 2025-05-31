@@ -12,7 +12,7 @@ import { Slider } from "@/components/ui/slider"
 import { Button } from '@/components/ui/button';
 import { XIcon, Search, Filter } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { productCategories } from '@/lib/mock-data'; // Import productCategories
+import { productCategories } from '@/lib/mock-data'; 
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -31,11 +31,21 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
   const [maxPrice, setMaxPrice] = useState(NEW_DEFAULT_MAX_PRICE);
 
   useEffect(() => {
-    const prices = initialProducts.map(p => p.price);
-    const min = Math.floor(Math.min(0, ...prices));
-    const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
-    setPriceRange([min, max]);
-    setMaxPrice(max);
+    if (initialProducts && initialProducts.length > 0) {
+        const prices = initialProducts.filter(p => p && typeof p.price === 'number').map(p => p.price);
+        if (prices.length > 0) {
+          const min = Math.floor(Math.min(0, ...prices));
+          const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
+          setPriceRange([min, max]);
+          setMaxPrice(max);
+        } else {
+          setPriceRange([0, NEW_DEFAULT_MAX_PRICE]);
+          setMaxPrice(NEW_DEFAULT_MAX_PRICE);
+        }
+    } else {
+        setPriceRange([0, NEW_DEFAULT_MAX_PRICE]);
+        setMaxPrice(NEW_DEFAULT_MAX_PRICE);
+    }
   }, [initialProducts]);
 
   useEffect(() => {
@@ -55,32 +65,35 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
       const decodedCategoryName = decodeURIComponent(initialCategoryQuery);
       const category = productCategories.find(cat => cat.name === decodedCategoryName);
       if (category) {
-        profilesToSet = [...new Set([...profilesToSet, ...category.profiles])];
+        // Add category profiles, ensuring no duplicates and all are valid
+        const validCategoryProfiles = category.profiles.filter(p => allScentProfiles.includes(p));
+        profilesToSet = [...new Set([...profilesToSet, ...validCategoryProfiles])];
       }
     }
     
     if (profilesToSet.length > 0) {
-        // Filter profilesToSet to only include those present in allScentProfiles
-        const validProfilesToSet = profilesToSet.filter(profile => allScentProfiles.includes(profile));
-        setSelectedScentProfiles(prev => [...new Set([...prev, ...validProfilesToSet])]);
+        setSelectedScentProfiles(prev => {
+            const newProfiles = [...new Set([...prev, ...profilesToSet])];
+            return newProfiles.filter(p => allScentProfiles.includes(p)); // Final check
+        });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, allScentProfiles]);
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter(product => {
+      if (!product) return false; 
+
       const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             product.brand.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesBrand = selectedBrand === 'all' || product.brand === selectedBrand;
       
       const matchesScentProfile = selectedScentProfiles.length === 0 ||
-                                  selectedScentProfiles.every(profile => product.scentProfile.includes(profile)) || // existing logic
-                                  (selectedScentProfiles.length > 0 && product.scentProfile.some(p => selectedScentProfiles.includes(p))); // new: OR if ANY product profile is in selectedScentProfiles
-
+                                  (product.scentProfile && product.scentProfile.some(p => selectedScentProfiles.includes(p)));
 
       const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
       
-      return matchesSearch && matchesBrand && matchesScentProfile && matchesPrice;
+      return product.isActive && matchesSearch && matchesBrand && matchesScentProfile && matchesPrice;
     });
   }, [searchTerm, selectedBrand, selectedScentProfiles, priceRange, initialProducts]);
 
@@ -94,10 +107,18 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     setSearchTerm('');
     setSelectedBrand('all');
     setSelectedScentProfiles([]);
-    const prices = initialProducts.map(p => p.price);
-    const min = Math.floor(Math.min(0, ...prices));
-    const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
-    setPriceRange([min, max]);
+    if (initialProducts && initialProducts.length > 0) {
+        const prices = initialProducts.filter(p => p && typeof p.price === 'number').map(p => p.price);
+        if (prices.length > 0) {
+          const min = Math.floor(Math.min(0, ...prices));
+          const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
+          setPriceRange([min, max]);
+        } else {
+           setPriceRange([0, NEW_DEFAULT_MAX_PRICE]);
+        }
+    } else {
+        setPriceRange([0, NEW_DEFAULT_MAX_PRICE]);
+    }
   };
 
   return (
@@ -192,4 +213,3 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     </div>
   );
 }
-

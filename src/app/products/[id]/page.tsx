@@ -1,5 +1,5 @@
 
-import { getProductById, getAllProducts } from '@/lib/mock-data'; // getAllProducts will be used for generateStaticParams
+import { getProductById, getAllProducts } from '@/lib/mock-data'; 
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -9,16 +9,14 @@ import { ChevronLeft, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from '@/components/ui/button'; // Keep this for the "Back to Products" button
-import AddToCartButton from '@/components/products/add-to-cart-button'; // Import the new component
+import { Button } from '@/components/ui/button'; 
+import AddToCartButton from '@/components/products/add-to-cart-button'; 
 
 interface ProductDetailPageProps {
   params: { id: string };
 }
 
-// This function fetches all product IDs at build time for static generation
 export async function generateStaticParams() {
-  // Fetch all products from Firestore
   const products = await getAllProducts(); 
   return products.map((product) => ({
     id: product.id,
@@ -118,24 +116,24 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             <CardTitle className="font-headline text-2xl">Scent Pyramid</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {product.topNotes && product.topNotes.length > 0 && (
+            {product.topNotes && product.topNotes.length > 0 ? (
               <div>
                 <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Top Notes</h4>
                 <p>{product.topNotes.join(', ')}</p>
               </div>
-            )}
-            {product.heartNotes && product.heartNotes.length > 0 && (
+            ) : null}
+            {product.heartNotes && product.heartNotes.length > 0 ? (
               <div>
                 <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Heart Notes</h4>
                 <p>{product.heartNotes.join(', ')}</p>
               </div>
-            )}
-            {product.baseNotes && product.baseNotes.length > 0 && (
+            ) : null}
+            {product.baseNotes && product.baseNotes.length > 0 ? (
               <div>
                 <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Base Notes</h4>
                 <p>{product.baseNotes.join(', ')}</p>
               </div>
-            )}
+            ) : null}
              {(!product.topNotes || product.topNotes.length === 0) && 
               (!product.heartNotes || product.heartNotes.length === 0) && 
               (!product.baseNotes || product.baseNotes.length === 0) && (
@@ -169,8 +167,8 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         ) : (
           <p className="text-muted-foreground">此产品暂无评论。</p>
         )}
-        {/* Add Review Form (mock) can be placed here */}
       </section>
     </div>
   );
 }
+```

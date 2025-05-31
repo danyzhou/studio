@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Added useEffect
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,7 +15,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { getUniqueScentProfiles as getMockUniqueScentProfiles, addProduct as apiAddProduct } from '@/lib/mock-data'; // getUniqueScentProfiles will be updated
+import { getUniqueScentProfiles as apiGetUniqueScentProfiles, addProduct as apiAddProduct } from '@/lib/mock-data';
 import { ArrowLeft, UploadCloud, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import type { NewProductData } from '@/types';
@@ -39,10 +39,10 @@ const productSchema = z.object({
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
-// Helper to convert comma-separated string to string array
 const stringToArray = (str: string | undefined): string[] | undefined => {
   if (!str || str.trim() === '') return undefined;
-  return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+  const arr = str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+  return arr.length > 0 ? arr : undefined;
 };
 
 export default function AddProductPage() {
@@ -53,11 +53,13 @@ export default function AddProductPage() {
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [uniqueScentProfiles, setUniqueScentProfiles] = useState<string[]>([]);
 
-  // Fetch scent profiles on mount - in a real app these might come from DB too
-  useState(async () => {
-    const profiles = await getMockUniqueScentProfiles(); // Still uses mock for now, can be adapted
-    setUniqueScentProfiles(profiles);
-  });
+  useEffect(() => { 
+    const fetchProfiles = async () => {
+      const profiles = await apiGetUniqueScentProfiles();
+      setUniqueScentProfiles(profiles);
+    };
+    fetchProfiles();
+  }, []);
 
 
   const form = useForm<ProductFormValues>({
@@ -83,16 +85,21 @@ export default function AddProductPage() {
     setIsLoading(true);
     
     const productToSave: NewProductData = {
-      ...data,
+      name: data.name,
+      brand: data.brand,
+      description: data.description,
+      longDescription: data.longDescription || undefined,
+      price: data.price,
+      stock: data.stock,
+      scentProfile: data.scentProfile,
       topNotes: stringToArray(data.topNotes),
       heartNotes: stringToArray(data.heartNotes),
       baseNotes: stringToArray(data.baseNotes),
       ingredients: stringToArray(data.ingredients),
-      // For real persistence, imageUrl should come from an upload service.
-      // For now, use placeholder or base64 if "uploaded".
       imageUrl: imageBase64 || `https://placehold.co/600x800.png?text=${encodeURIComponent(data.name)}`,
-      imageHint: data.imageHint,
-      reviews: [], // New products start with no reviews
+      imageHint: data.imageHint || undefined,
+      isActive: data.isActive,
+      reviews: [], 
     };
 
     try {
@@ -120,12 +127,11 @@ export default function AddProductPage() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Basic validation for file type and size (example)
-      if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
-        toast({ title: '无效文件类型', description: '请上传 PNG, JPG, 或 GIF 图片。', variant: 'destructive' });
+      if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
+        toast({ title: '无效文件类型', description: '请上传 PNG, JPG, GIF, 或 WEBP 图片。', variant: 'destructive' });
         return;
       }
-      if (file.size > 2 * 1024 * 1024) { // 2MB limit example
+      if (file.size > 2 * 1024 * 1024) { 
         toast({ title: '文件过大', description: '图片大小不能超过 2MB。', variant: 'destructive' });
         return;
       }
@@ -160,7 +166,7 @@ export default function AddProductPage() {
         <AlertCircle className="h-4 w-4 !text-accent" />
         <AlertTitle className="text-accent">Firestore 集成提示</AlertTitle>
         <AlertDescription>
-          提交此表单会将产品数据保存到您的 Firebase Firestore 数据库。图片上传功能仅为UI占位符（使用Base64预览），实际图片存储需要额外设置。
+          提交此表单会将产品数据保存到您的 Firebase Firestore 数据库。图片上传功能将图片存储为Base64字符串（适用于小图片预览），实际生产环境建议将图片上传到云存储 (如 Firebase Storage) 并保存URL。
         </AlertDescription>
       </Alert>
 
@@ -258,7 +264,7 @@ export default function AddProductPage() {
               </div>
               
               <FormItem>
-                <FormLabel>产品图片 (占位符)</FormLabel>
+                <FormLabel>产品图片</FormLabel>
                 <FormControl>
                   <div className="flex items-center justify-center w-full">
                     <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted">
@@ -271,14 +277,14 @@ export default function AddProductPage() {
                             <p className="mb-1 text-sm text-muted-foreground">
                                 <span className="font-semibold">点击上传</span> 或拖拽文件到此处
                             </p>
-                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF (最大 2MB)</p>
+                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF, WEBP (最大 2MB)</p>
                             {fileName && <p className="text-xs text-accent mt-1">{fileName}</p>}
                         </div>
-                        <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/gif" />
+                        <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/gif, image/webp" />
                     </Label>
                   </div>
                 </FormControl>
-                <FormDescription>选择一张产品图片。图片将以Base64格式预览，理想情况下应上传到云存储 (如 Firebase Storage) 并保存URL。</FormDescription>
+                <FormDescription>选择一张产品图片。图片将以Base64格式预览并存储。</FormDescription>
                 <FormMessage />
               </FormItem>
                <FormField
