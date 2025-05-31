@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
     setTimeout(() => {
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
         // 在实际应用中，这里应该设置会话/令牌
-        console.log('Login successful, redirecting to dashboard...');
+        console.log('登录成功，正在重定向到仪表盘...');
         router.push('/admin/dashboard');
       } else {
         setError('无效的用户名或密码。');

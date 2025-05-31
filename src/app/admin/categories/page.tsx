@@ -9,14 +9,14 @@ export default function AdminCategoriesPage() {
     <div className="space-y-8">
       <header className="flex justify-between items-center">
         <div>
-          <h1 className="font-headline text-4xl font-bold">Manage Categories</h1>
+          <h1 className="font-headline text-4xl font-bold">分类管理</h1>
           <p className="text-lg text-muted-foreground">
-            Organize your products by categories.
+            按分类组织您的产品。
           </p>
         </div>
          <Button variant="outline" asChild>
           <Link href="/admin/dashboard">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+            <ArrowLeft className="mr-2 h-4 w-4" /> 返回仪表盘
           </Link>
         </Button>
       </header>
@@ -25,28 +25,27 @@ export default function AdminCategoriesPage() {
         <CardHeader>
           <CardTitle className="flex items-center">
             <Tag className="mr-2 h-5 w-5 text-accent"/>
-            Category Management
+            分类管理
           </CardTitle>
           <CardDescription>
-            This section is a placeholder for category management features. 
-            In a complete application, you would be able to add, edit, and delete product categories here.
+            此部分是分类管理功能的占位符。在一个完整的应用程序中，您将能够在此处添加、编辑和删除产品分类。
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            Future functionalities would include:
+            未来的功能将包括：
           </p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1 mt-2">
-            <li>Viewing existing categories.</li>
-            <li>Adding new categories with names and associated scent profiles.</li>
-            <li>Editing existing category details.</li>
-            <li>Deleting categories (with considerations for products using them).</li>
+            <li>查看现有分类。</li>
+            <li>添加具有名称和关联香型的新分类。</li>
+            <li>编辑现有分类的详细信息。</li>
+            <li>删除分类（并考虑使用这些分类的产品）。</li>
           </ul>
           <div className="mt-6 p-4 bg-secondary/50 border border-dashed border-border rounded-md">
-            <p className="text-sm text-secondary-foreground font-semibold">Developer Note:</p>
+            <p className="text-sm text-secondary-foreground font-semibold">开发者提示：</p>
             <p className="text-xs text-secondary-foreground">
-              Currently, categories are defined in <code className="bg-muted px-1 py-0.5 rounded text-xs">src/lib/mock-data.ts</code>. 
-              A dynamic category management system would require backend integration to store and manage category data.
+              目前，分类在 <code className="bg-muted px-1 py-0.5 rounded text-xs">src/lib/mock-data.ts</code> 中定义。
+              动态的分类管理系统将需要后端集成来存储和管理分类数据。
             </p>
           </div>
         </CardContent>

@@ -21,9 +21,6 @@ import { PlusCircle, Edit, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function AdminProductsPage() {
-  // In a real app, products would be fetched from an API
-  // and mutations would be sent back to the API.
-  // For this prototype, we use mock data and simulate state changes.
   const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
@@ -31,62 +28,56 @@ export default function AdminProductsPage() {
   }, []);
 
   const handleToggleActive = (productId: string) => {
-    // Simulate toggling isActive status.
-    // In a real app, this would be an API call.
     setProducts(prevProducts =>
       prevProducts.map(p =>
         p.id === productId ? { ...p, isActive: !p.isActive } : p
       )
     );
-    console.log(`Toggled active status for product ${productId}. New status: ${!products.find(p => p.id === productId)?.isActive}`);
-    // Here you would typically show a toast notification.
+    console.log(`已切换产品 ${productId} 的激活状态。新状态: ${!products.find(p => p.id === productId)?.isActive}`);
   };
   
   const handleStockChange = (productId: string, newStock: number) => {
-    // Simulate stock change.
-    // In a real app, this would be an API call.
      setProducts(prevProducts =>
       prevProducts.map(p =>
         p.id === productId ? { ...p, stock: newStock } : p
       )
     );
-    console.log(`Changed stock for product ${productId} to ${newStock}.`);
+    console.log(`已将产品 ${productId} 的库存更改为 ${newStock}。`);
   };
-
 
   return (
     <div className="space-y-8">
       <header className="flex justify-between items-center">
         <div>
-          <h1 className="font-headline text-4xl font-bold">Manage Products</h1>
+          <h1 className="font-headline text-4xl font-bold">产品管理</h1>
           <p className="text-lg text-muted-foreground">
-            Add, edit, and manage your product inventory.
+            添加、编辑和管理您的产品库存。
           </p>
         </div>
         <Button asChild>
           <Link href="/admin/products/add">
-            <PlusCircle className="mr-2 h-5 w-5" /> Add New Product
+            <PlusCircle className="mr-2 h-5 w-5" /> 添加新产品
           </Link>
         </Button>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Product List</CardTitle>
+          <CardTitle>产品列表</CardTitle>
           <CardDescription>
-            View and manage all products in your store. Stock changes here are simulated and not persisted.
+            查看和管理您商店中的所有产品。此处的库存和状态更改是模拟的，不会被持久化。
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Brand</TableHead>
-                <TableHead className="text-right">Price</TableHead>
-                <TableHead className="text-center w-[150px]">Stock</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>名称</TableHead>
+                <TableHead>品牌</TableHead>
+                <TableHead className="text-right">价格</TableHead>
+                <TableHead className="text-center w-[150px]">库存</TableHead>
+                <TableHead className="text-center">状态</TableHead>
+                <TableHead className="text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -110,23 +101,23 @@ export default function AdminProductsPage() {
                         id={`active-switch-${product.id}`}
                         checked={product.isActive}
                         onCheckedChange={() => handleToggleActive(product.id)}
-                        aria-label={product.isActive ? 'Disable product' : 'Enable product'}
+                        aria-label={product.isActive ? '禁用产品' : '启用产品'}
                       />
                       <Label htmlFor={`active-switch-${product.id}`} className="sr-only">
-                        {product.isActive ? 'Active' : 'Disabled'}
+                        {product.isActive ? '激活' : '禁用'}
                       </Label>
                        <Badge variant={product.isActive ? 'default' : 'destructive'}>
-                        {product.isActive ? 'Active' : 'Disabled'}
+                        {product.isActive ? '激活' : '禁用'}
                       </Badge>
                     </div>
                   </TableCell>
                   <TableCell className="text-right space-x-2">
-                    <Button variant="outline" size="sm" asChild title="Edit Product">
+                    <Button variant="outline" size="sm" asChild title="编辑产品">
                       <Link href={`/admin/products/edit/${product.id}`}>
                         <Edit className="h-4 w-4" />
                       </Link>
                     </Button>
-                     <Button variant="ghost" size="sm" asChild title="View Product on Site">
+                     <Button variant="ghost" size="sm" asChild title="在网站上查看产品">
                       <Link href={`/products/${product.id}`} target="_blank">
                         <ExternalLink className="h-4 w-4" />
                       </Link>
@@ -139,7 +130,7 @@ export default function AdminProductsPage() {
         </CardContent>
       </Card>
       <p className="text-xs text-muted-foreground text-center pt-4">
-        Product management functionalities like adding, editing, and image uploads are currently placeholders or simulated. True data persistence requires backend integration.
+        产品管理功能（如添加、编辑和图片上传）目前为占位符或模拟实现。真正的数据持久化需要后端集成。
       </p>
     </div>
   );
