@@ -1,15 +1,24 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Package, ShoppingBag, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BarChart, Package, ShoppingBag, Users, LogOut } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-headline text-4xl font-bold">Admin Dashboard</h1>
-        <p className="text-lg text-muted-foreground">
-          Welcome to the Scent Boutique control panel.
-        </p>
+      <header className="flex justify-between items-center">
+        <div>
+          <h1 className="font-headline text-4xl font-bold">Admin Dashboard</h1>
+          <p className="text-lg text-muted-foreground">
+            Welcome to the Scent Boutique control panel.
+          </p>
+        </div>
+        <Button variant="outline" asChild>
+          <Link href="/admin/login">
+            <LogOut className="mr-2 h-4 w-4" /> Logout (Simulated)
+          </Link>
+        </Button>
       </header>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -76,7 +85,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
        <p className="text-sm text-muted-foreground pt-8">
-          This is a placeholder dashboard. Full functionality for product management, order tracking, and user administration will be implemented progressively.
+          This is a placeholder dashboard. Full functionality for product management, order tracking, and user administration will be implemented progressively. Access to this dashboard should be protected by a robust authentication system in a real application.
         </p>
     </div>
   );
