@@ -20,7 +20,6 @@ import {
 interface NavItem {
   href: string;
   labelKey: keyof typeof navLabels;
-  adminOnly?: boolean;
 }
 
 const navLabels = {
@@ -28,7 +27,7 @@ const navLabels = {
   products: { en: 'Products', es: 'Productos', zh: '产品', fr: 'Produits', de: 'Produkte' },
   recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlungen' },
   contact: { en: 'Contact', es: 'Contacto', zh: '联系我们', fr: 'Contact', de: 'Kontakt' },
-  admin: { en: 'Admin', es: 'Admin', zh: '管理后台', fr: 'Admin', de: 'Admin' },
+  // Admin link removed from general navigation
 };
 
 const brandTitleLabels = {
@@ -55,7 +54,6 @@ const Navbar = () => {
     { href: '/products', labelKey: 'products' },
     { href: '/recommendations', labelKey: 'recommendations' },
     { href: '/contact', labelKey: 'contact' },
-    { href: '/admin/dashboard', labelKey: 'admin', adminOnly: true },
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -90,8 +88,12 @@ const Navbar = () => {
   );
 
   const getLabel = (labelKey: keyof typeof navLabels) => {
-    return navLabels[labelKey][currentLanguage] || navLabels[labelKey]['en'];
+    return navLabels[labelKey]?.[currentLanguage] || navLabels[labelKey]?.['en'] || labelKey.toString();
   };
+  
+  const getBrandTitle = () => {
+    return brandTitleLabels[currentLanguage] || brandTitleLabels['en'];
+  }
 
   return (
     <header className="bg-primary shadow-md sticky top-0 z-50">
@@ -100,7 +102,7 @@ const Navbar = () => {
           <Link href="/" className="flex items-center space-x-2">
             <SprayCan className="h-8 w-8 text-accent" />
             <span className="font-headline text-3xl font-bold text-accent-foreground">
-              {brandTitleLabels[currentLanguage] || brandTitleLabels['en']}
+              {getBrandTitle()}
             </span>
           </Link>
           
@@ -151,7 +153,7 @@ const Navbar = () => {
                     <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <SprayCan className="h-7 w-7 text-accent" />
                         <span className="font-headline text-2xl font-bold text-accent-foreground">
-                           {brandTitleLabels[currentLanguage] || brandTitleLabels['en']}
+                           {getBrandTitle()}
                         </span>
                     </Link>
                     <SheetClose asChild>
@@ -184,5 +186,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-
-    

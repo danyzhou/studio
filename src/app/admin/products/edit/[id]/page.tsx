@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm, type SubmitHandler, Controller } from 'react-hook-form';
+import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter, useParams } from 'next/navigation';
@@ -13,8 +13,9 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { getProductById, getUniqueScentProfiles } from '@/lib/mock-data';
+import { getProductById as apiGetProductById, getUniqueScentProfiles, updateProduct as apiUpdateProduct } from '@/lib/mock-data';
 import type { Product } from '@/types';
 import { ArrowLeft, UploadCloud, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -32,14 +33,27 @@ const productSchema = z.object({
   heartNotes: z.string().optional(),
   baseNotes: z.string().optional(),
   ingredients: z.string().optional(),
-  imageUrl: z.string().optional(),
-  imageHint: z.string().optional(),
+  // imageUrl: z.string().optional(), // Will be handled based on existing or new "upload"
+  imageHint: z.string().max(50, { message: '图片提示最多50个字符。' }).optional(),
   isActive: z.boolean().default(true),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
 const uniqueScentProfiles = getUniqueScentProfiles();
+
+// Helper to convert comma-separated string to string array
+const stringToArray = (str: string | undefined): string[] | undefined => {
+  if (!str) return undefined;
+  return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+};
+
+// Helper to convert string array to comma-separated string
+const arrayToString = (arr: string[] | undefined): string => {
+  if (!arr) return '';
+  return arr.join(', ');
+};
+
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -48,32 +62,19 @@ export default function EditProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+
 
   const productId = typeof params.id === 'string' ? params.id : '';
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: {
-      name: '',
-      brand: '',
-      description: '',
-      longDescription: '',
-      price: 0,
-      stock: 0,
-      scentProfile: [],
-      topNotes: '',
-      heartNotes: '',
-      baseNotes: '',
-      ingredients: '',
-      imageUrl: '',
-      imageHint: '',
-      isActive: true,
-    },
+    // Default values will be set by useEffect once product is fetched
   });
 
   useEffect(() => {
     if (productId) {
-      const fetchedProduct = getProductById(productId);
+      const fetchedProduct = apiGetProductById(productId);
       if (fetchedProduct) {
         setProduct(fetchedProduct);
         form.reset({
@@ -84,23 +85,24 @@ export default function EditProductPage() {
           price: fetchedProduct.price,
           stock: fetchedProduct.stock,
           scentProfile: fetchedProduct.scentProfile || [],
-          topNotes: fetchedProduct.topNotes?.join(', ') || '',
-          heartNotes: fetchedProduct.heartNotes?.join(', ') || '',
-          baseNotes: fetchedProduct.baseNotes?.join(', ') || '',
-          ingredients: fetchedProduct.ingredients?.join(', ') || '',
-          imageUrl: fetchedProduct.imageUrl, // Store original, not for direct edit in this form
+          topNotes: arrayToString(fetchedProduct.topNotes),
+          heartNotes: arrayToString(fetchedProduct.heartNotes),
+          baseNotes: arrayToString(fetchedProduct.baseNotes),
+          ingredients: arrayToString(fetchedProduct.ingredients),
           imageHint: fetchedProduct.imageHint || '',
           isActive: fetchedProduct.isActive,
         });
-        if (fetchedProduct.imageUrl) {
-            // Extract filename from URL if it's a placeholder or a real URL
+        setImageBase64(fetchedProduct.imageUrl); // Store original image for display
+        if (fetchedProduct.imageUrl && !fetchedProduct.imageUrl.startsWith('data:')) {
             try {
                 const url = new URL(fetchedProduct.imageUrl);
                 const pathParts = url.pathname.split('/');
                 setFileName(pathParts[pathParts.length -1] || '已上传图片');
             } catch (e) {
-                 setFileName('已上传图片'); // Fallback for non-URL strings or parsing errors
+                 setFileName('已上传图片'); 
             }
+        } else if (fetchedProduct.imageUrl.startsWith('data:')) {
+            setFileName('自定义图片');
         }
       } else {
         toast({
@@ -114,25 +116,68 @@ export default function EditProductPage() {
   }, [productId, form, router, toast]);
 
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
+    if (!product) return;
     setIsLoading(true);
-    console.log('更新的产品数据 (模拟保存):', { ...data, id: productId });
     
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    toast({
-      title: '产品已更新 (模拟)',
-      description: `产品 "${data.name}" 已成功更新（此操作为模拟，数据未持久化）。`,
-    });
-    setIsLoading(false);
-    router.push('/admin/products');
+    const productToUpdate: Partial<Omit<Product, 'id'>> = {
+      ...data,
+      topNotes: stringToArray(data.topNotes),
+      heartNotes: stringToArray(data.heartNotes),
+      baseNotes: stringToArray(data.baseNotes),
+      ingredients: stringToArray(data.ingredients),
+      // If a new file was selected, imageBase64 will have the new dataURL.
+      // Otherwise, it retains the original product.imageUrl.
+      imageUrl: imageBase64 || product.imageUrl,
+      imageHint: data.imageHint,
+    };
+    
+    try {
+      apiUpdateProduct(productId, productToUpdate);
+      toast({
+        title: '产品已更新',
+        description: `产品 "${data.name}" 已成功更新（当前会话有效）。`,
+      });
+      router.push('/admin/products');
+    } catch (error) {
+      toast({
+        title: '更新失败',
+        description: '更新产品时出错。',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      setFileName(event.target.files[0].name);
-      // In a real app, you'd handle file upload here and update form.setValue('imageUrl', newUrl)
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageBase64(reader.result as string); // This will be the new image data URI
+      };
+      reader.readAsDataURL(file);
     } else {
-      setFileName(product?.imageUrl ? '已上传图片' : null);
+      // If no file is selected, retain original image info unless it's cleared
+      // For this mock, we don't have a "clear image" button, so we just keep existing
+      if (product) {
+        setImageBase64(product.imageUrl);
+         if (product.imageUrl && !product.imageUrl.startsWith('data:')) {
+            try {
+                const url = new URL(product.imageUrl);
+                const pathParts = url.pathname.split('/');
+                setFileName(pathParts[pathParts.length -1] || '已上传图片');
+            } catch (e) { setFileName('已上传图片'); }
+        } else if (product.imageUrl.startsWith('data:')) {
+            setFileName('自定义图片');
+        } else {
+            setFileName(null);
+        }
+      } else {
+          setFileName(null);
+          setImageBase64(null);
+      }
     }
   };
 
@@ -146,7 +191,6 @@ export default function EditProductPage() {
   }
 
   if (!product) {
-    // This case should ideally be handled by the redirect in useEffect, but as a fallback:
     return (
         <div className="space-y-8 p-4 md:p-8">
              <Alert variant="destructive">
@@ -167,7 +211,7 @@ export default function EditProductPage() {
     <div className="space-y-8">
       <header className="flex justify-between items-center">
         <div>
-          <h1 className="font-headline text-4xl font-bold">编辑产品: {product.name}</h1>
+          <h1 className="font-headline text-4xl font-bold">编辑产品: {form.getValues('name') || product.name}</h1>
           <p className="text-lg text-muted-foreground">修改以下表单以更新产品信息。</p>
         </div>
         <Button variant="outline" asChild>
@@ -181,7 +225,7 @@ export default function EditProductPage() {
         <AlertCircle className="h-4 w-4 !text-accent" />
         <AlertTitle className="text-accent">模拟操作提示</AlertTitle>
         <AlertDescription>
-          提交此表单将模拟产品更新过程。数据不会被永久保存。图片上传功能仅为UI占位符。
+          提交此表单将更新产品（在当前会话中有效）。图片上传功能仅为UI占位符，使用Base64预览。
         </AlertDescription>
       </Alert>
 
@@ -279,12 +323,16 @@ export default function EditProductPage() {
               </div>
               
               <FormItem>
-                <FormLabel>产品图片 (模拟上传)</FormLabel>
+                <FormLabel>产品图片</FormLabel>
                 <FormControl>
                   <div className="flex items-center justify-center w-full">
                     <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted">
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                            <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                            {imageBase64 ? (
+                                <img src={imageBase64} alt="图片预览" className="h-16 w-auto object-contain mb-2"/>
+                            ) : (
+                                <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                            )}
                             <p className="mb-1 text-sm text-muted-foreground">
                                 <span className="font-semibold">点击更改图片</span> 或拖拽文件
                             </p>
@@ -295,7 +343,7 @@ export default function EditProductPage() {
                     </Label>
                   </div>
                 </FormControl>
-                <FormDescription>当前图片: {product.imageUrl.startsWith('http') ? <a href={product.imageUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">查看图片</a> : product.imageUrl}. 选择新文件将替换（模拟）。</FormDescription>
+                <FormDescription>当前图片: {fileName || '未选择图片'}。选择新文件将替换（Base64预览）。</FormDescription>
                 <FormMessage />
               </FormItem>
                <FormField
@@ -333,10 +381,11 @@ export default function EditProductPage() {
                                   <Checkbox
                                     checked={field.value?.includes(profile)}
                                     onCheckedChange={(checked) => {
+                                      const currentProfiles = field.value || [];
                                       return checked
-                                        ? field.onChange([...field.value, profile])
+                                        ? field.onChange([...currentProfiles, profile])
                                         : field.onChange(
-                                            field.value?.filter(
+                                            currentProfiles.filter(
                                               (value) => value !== profile
                                             )
                                           );
@@ -435,7 +484,7 @@ export default function EditProductPage() {
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? '正在更新...' : '更新产品 (模拟)'}
+                {isLoading ? '正在更新...' : '更新产品'}
               </Button>
             </CardFooter>
           </Card>

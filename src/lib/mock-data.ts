@@ -1,7 +1,7 @@
 
 import type { Product } from '@/types';
 
-export const mockProducts: Product[] = [
+let productsData: Product[] = [
   {
     id: '1',
     name: 'Ephemeral Bloom',
@@ -77,6 +77,7 @@ export const mockProducts: Product[] = [
     topNotes: ['Ambrette (Musk Mallow)'],
     heartNotes: ['Iris', 'Heliotrope'],
     baseNotes: ['White Musk', 'Vanilla', 'Tonka Bean'],
+    ingredients: ['Alcohol Denat.', 'Parfum (Fragrance)', 'Aqua (Water)', 'Alpha-Isomethyl Ionone'],
     reviews: [
       { id: 'r6', author: 'Chloe M.', rating: 5, comment: 'So cozy and elegant. I get so many compliments!', date: '2024-01-10' },
     ],
@@ -96,6 +97,7 @@ export const mockProducts: Product[] = [
     topNotes: ['Sea Salt', 'Bergamot'],
     heartNotes: ['Marine Accord', 'Sage'],
     baseNotes: ['Cedarwood', 'Ambergris'],
+    ingredients: ['Alcohol Denat.', 'Parfum (Fragrance)', 'Aqua (Water)', 'Benzyl Salicylate'],
     reviews: [],
     stock: 18,
     isActive: true,
@@ -113,6 +115,7 @@ export const mockProducts: Product[] = [
     topNotes: ['Cardamom', 'Cinnamon'],
     heartNotes: ['Amber', 'Clove'],
     baseNotes: ['Sandalwood', 'Vanilla', 'Patchouli'],
+    ingredients: ['Alcohol Denat.', 'Parfum (Fragrance)', 'Aqua (Water)', 'Cinnamal', 'Limonene'],
     reviews: [],
     stock: 10,
     isActive: true,
@@ -130,32 +133,75 @@ export const mockProducts: Product[] = [
     topNotes: ['Rose Water', 'Green Leaves'],
     heartNotes: ['Damask Rose', 'Peony'],
     baseNotes: ['White Musk', 'Violet'],
+    ingredients: ['Alcohol Denat.', 'Parfum (Fragrance)', 'Aqua (Water)', 'Geraniol', 'Citronellol'],
     reviews: [],
     stock: 14,
     isActive: true,
   },
 ];
 
-export const getProductById = (id: string): Product | undefined => {
-  return mockProducts.find(product => product.id === id);
+export const getAllProducts = (): Product[] => {
+  // Return a copy to prevent direct modification of productsData from outside,
+  // though functions within this module will modify it.
+  return [...productsData];
 };
 
-export const getAllProducts = (): Product[] => {
-  return mockProducts;
+export const getProductById = (id: string): Product | undefined => {
+  return productsData.find(product => product.id === id);
 };
+
+export const addProduct = (productData: Omit<Product, 'id' | 'reviews' | 'imageUrl'> & { imageUrl?: string }): Product => {
+  const newId = String(Date.now() + Math.random()); // Simple unique ID for mock
+  const newProduct: Product = {
+    ...productData,
+    id: newId,
+    reviews: [], // New products start with no reviews
+    // Use provided imageUrl or a default placeholder if none (though form will likely provide one)
+    imageUrl: productData.imageUrl || `https://placehold.co/600x800.png?text=${encodeURIComponent(productData.name)}`,
+    isActive: productData.isActive !== undefined ? productData.isActive : true, // Default to active
+  };
+  productsData.push(newProduct);
+  return newProduct;
+};
+
+export const updateProduct = (productId: string, updates: Partial<Omit<Product, 'id'>>): Product | null => {
+  const productIndex = productsData.findIndex(p => p.id === productId);
+  if (productIndex === -1) {
+    return null;
+  }
+  productsData[productIndex] = { ...productsData[productIndex], ...updates };
+  return productsData[productIndex];
+};
+
+export const updateProductStock = (productId: string, newStock: number): Product | null => {
+  const product = getProductById(productId);
+  if (product) {
+    product.stock = Math.max(0, newStock); // Ensure stock is not negative
+    return updateProduct(productId, { stock: product.stock });
+  }
+  return null;
+};
+
+export const toggleProductActive = (productId: string): Product | null => {
+  const product = getProductById(productId);
+  if (product) {
+    return updateProduct(productId, { isActive: !product.isActive });
+  }
+  return null;
+};
+
 
 export const getFeaturedProducts = (count: number = 3): Product[] => {
-  // Simple featured: just take the first few. Could be more sophisticated.
-  return mockProducts.slice(0, count);
+  return productsData.slice(0, count);
 };
 
 export const getUniqueBrands = (): string[] => {
-  const brands = new Set(mockProducts.map(p => p.brand));
+  const brands = new Set(productsData.map(p => p.brand));
   return Array.from(brands);
 };
 
 export const getUniqueScentProfiles = (): string[] => {
-  const profiles = new Set(mockProducts.flatMap(p => p.scentProfile));
+  const profiles = new Set(productsData.flatMap(p => p.scentProfile));
   return Array.from(profiles);
 };
 
@@ -167,12 +213,12 @@ export const productCategories = [
   { name: "Soft & Sweet Musks", profiles: ["Musk", "Powdery", "Sweet"] },
 ];
 
-export const getProductsByCategory = (categoryName: string, count: number = 3): Product[] => {
+export const getProductsByCategory = (categoryName: string, count: number = Infinity): Product[] => {
   const category = productCategories.find(cat => cat.name === categoryName);
   if (!category) return [];
 
-  const categoryProducts = mockProducts.filter(product =>
-    product.scentProfile.some(profile => category.profiles.includes(profile))
+  const categoryProducts = productsData.filter(product =>
+    product.isActive && product.scentProfile.some(profile => category.profiles.includes(profile))
   );
   return categoryProducts.slice(0, count);
 };

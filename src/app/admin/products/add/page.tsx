@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useForm, type SubmitHandler, Controller } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
@@ -12,8 +13,9 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { getUniqueScentProfiles } from '@/lib/mock-data';
+import { getUniqueScentProfiles, addProduct as apiAddProduct } from '@/lib/mock-data';
 import { ArrowLeft, UploadCloud, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import type { Product } from '@/types';
@@ -27,23 +29,32 @@ const productSchema = z.object({
   price: z.coerce.number().min(0.01, { message: '价格必须大于0。' }),
   stock: z.coerce.number().int().min(0, { message: '库存不能为负数。' }),
   scentProfile: z.array(z.string()).min(1, { message: '至少选择一个香型。' }),
-  topNotes: z.string().optional(), // comma separated
-  heartNotes: z.string().optional(), // comma separated
-  baseNotes: z.string().optional(), // comma separated
-  ingredients: z.string().optional(), // comma separated
-  imageUrl: z.string().optional(), // For file input, this won't be directly part of Zod validation in this simple setup
-  imageHint: z.string().optional(),
+  topNotes: z.string().optional(), 
+  heartNotes: z.string().optional(), 
+  baseNotes: z.string().optional(),
+  ingredients: z.string().optional(),
+  // imageUrl: z.string().optional(), // Not directly submitted by form; handled separately
+  imageHint: z.string().max(50, { message: '图片提示最多50个字符。' }).optional(),
+  isActive: z.boolean().default(true),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
 const uniqueScentProfiles = getUniqueScentProfiles();
 
+// Helper to convert comma-separated string to string array
+const stringToArray = (str: string | undefined): string[] | undefined => {
+  if (!str) return undefined;
+  return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+};
+
 export default function AddProductPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -60,29 +71,56 @@ export default function AddProductPage() {
       baseNotes: '',
       ingredients: '',
       imageHint: '',
+      isActive: true,
     },
   });
 
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
     setIsLoading(true);
-    console.log('新产品数据 (模拟保存):', data);
     
-    // 模拟 API 调用延迟
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    const productToSave: Omit<Product, 'id' | 'reviews'> = {
+      ...data,
+      topNotes: stringToArray(data.topNotes),
+      heartNotes: stringToArray(data.heartNotes),
+      baseNotes: stringToArray(data.baseNotes),
+      ingredients: stringToArray(data.ingredients),
+      // For mock, use placeholder if no image is "uploaded"
+      // In a real app, imageUrl would come from an upload service.
+      imageUrl: imageBase64 || `https://placehold.co/600x800.png?text=${encodeURIComponent(data.name)}`,
+      imageHint: data.imageHint,
+    };
 
-    toast({
-      title: '产品已添加 (模拟)',
-      description: `产品 "${data.name}" 已成功添加到系统中（此操作为模拟，数据未持久化）。`,
-    });
-    setIsLoading(false);
-    router.push('/admin/products');
+    try {
+      apiAddProduct(productToSave); // This now updates the in-memory array
+      toast({
+        title: '产品已添加',
+        description: `产品 "${data.name}" 已成功添加到系统中（当前会话有效）。`,
+      });
+      router.push('/admin/products');
+    } catch (error) {
+       toast({
+        title: '添加失败',
+        description: '添加产品时出错。',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      setFileName(event.target.files[0].name);
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+      // Simulate image preview by converting to base64 (not for actual upload in this mock)
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageBase64(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     } else {
       setFileName(null);
+      setImageBase64(null);
     }
   };
 
@@ -104,7 +142,7 @@ export default function AddProductPage() {
         <AlertCircle className="h-4 w-4 !text-accent" />
         <AlertTitle className="text-accent">模拟操作提示</AlertTitle>
         <AlertDescription>
-          提交此表单将模拟产品创建过程。数据不会被永久保存。图片上传功能仅为UI占位符。
+          提交此表单将创建产品（在当前会话中有效）。图片上传功能仅为UI占位符，使用Base64预览。
         </AlertDescription>
       </Alert>
 
@@ -202,23 +240,27 @@ export default function AddProductPage() {
               </div>
               
               <FormItem>
-                <FormLabel>产品图片 (模拟上传)</FormLabel>
+                <FormLabel>产品图片</FormLabel>
                 <FormControl>
                   <div className="flex items-center justify-center w-full">
                     <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted">
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                            <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                            {imageBase64 ? (
+                                <img src={imageBase64} alt="图片预览" className="h-16 w-auto object-contain mb-2"/>
+                            ) : (
+                                <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                            )}
                             <p className="mb-1 text-sm text-muted-foreground">
                                 <span className="font-semibold">点击上传</span> 或拖拽文件到此处
                             </p>
-                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF (最大 800x400px)</p>
+                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF</p>
                             {fileName && <p className="text-xs text-accent mt-1">{fileName}</p>}
                         </div>
                         <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/gif" />
                     </Label>
                   </div>
                 </FormControl>
-                <FormDescription>选择一张产品图片。此为模拟上传，文件不会被实际保存。</FormDescription>
+                <FormDescription>选择一张产品图片。图片将以Base64格式预览，不会实际上传。</FormDescription>
                 <FormMessage />
               </FormItem>
                <FormField
@@ -336,10 +378,30 @@ export default function AddProductPage() {
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">产品状态</FormLabel>
+                      <FormDescription>
+                        控制产品是否在网站上可见和可购买。
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? '正在添加...' : '添加产品 (模拟)'}
+                {isLoading ? '正在添加...' : '添加产品'}
               </Button>
             </CardFooter>
           </Card>

@@ -15,7 +15,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/admin/login">
+          <Link href="/admin888"> {/* Updated logout link */}
             <LogOut className="mr-2 h-4 w-4" /> 登出 (模拟)
           </Link>
         </Button>

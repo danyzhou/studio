@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Product } from '@/types';
-import { getAllProducts, getUniqueScentProfiles } from '@/lib/mock-data';
+import { getAllProducts, updateProductStock, toggleProductActive } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -20,30 +20,67 @@ import Link from 'next/link';
 import { PlusCircle, Edit, ExternalLink, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const { toast } = useToast();
 
-  useEffect(() => {
+  const fetchProducts = useCallback(() => {
     setProducts(getAllProducts());
   }, []);
 
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
   const handleToggleActive = (productId: string) => {
-    setProducts(prevProducts =>
-      prevProducts.map(p =>
-        p.id === productId ? { ...p, isActive: !p.isActive } : p
-      )
-    );
-    console.log(`已切换产品 ${productId} 的激活状态（模拟操作）。新状态: ${!products.find(p => p.id === productId)?.isActive}`);
+    const updatedProduct = toggleProductActive(productId);
+    if (updatedProduct) {
+      fetchProducts(); // Refresh product list
+      toast({
+        title: "产品状态已更新",
+        description: `产品 "${updatedProduct.name}" 的状态已切换为 ${updatedProduct.isActive ? '激活' : '禁用'}。`,
+      });
+    } else {
+       toast({
+        title: "操作失败",
+        description: "无法更新产品状态。",
+        variant: "destructive",
+      });
+    }
   };
   
-  const handleStockChange = (productId: string, newStock: number) => {
-     setProducts(prevProducts =>
-      prevProducts.map(p =>
-        p.id === productId ? { ...p, stock: Math.max(0, newStock) } : p // Ensure stock is not negative
-      )
-    );
-    console.log(`已将产品 ${productId} 的库存更改为 ${newStock}（模拟操作）。`);
+  const handleStockChange = (productId: string, newStockValue: string) => {
+     const newStock = parseInt(newStockValue, 10);
+     if (isNaN(newStock)) {
+       toast({
+        title: "无效输入",
+        description: "请输入有效的库存数量。",
+        variant: "destructive",
+      });
+       return;
+     }
+    const updatedProduct = updateProductStock(productId, newStock);
+     if (updatedProduct) {
+      // Update local state immediately for better UX, then fetch to ensure consistency
+      setProducts(prevProducts =>
+        prevProducts.map(p =>
+          p.id === productId ? { ...p, stock: updatedProduct.stock } : p
+        )
+      );
+      // fetchProducts(); // Re-fetch to ensure data consistency if needed, or rely on direct update
+      toast({
+        title: "库存已更新",
+        description: `产品 "${updatedProduct.name}" 的库存已更新为 ${updatedProduct.stock}。`,
+      });
+    } else {
+       toast({
+        title: "操作失败",
+        description: "无法更新产品库存。",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -66,7 +103,7 @@ export default function AdminProductsPage() {
         <AlertCircle className="h-4 w-4 !text-accent" />
         <AlertTitle className="text-accent">重要提示</AlertTitle>
         <AlertDescription>
-          当前产品管理功能（包括库存、状态更改、添加和编辑）均基于前端模拟数据。所有更改将在页面刷新后丢失，不会被永久保存。完整的后台功能需要后端数据库支持。
+          产品管理功能（库存、状态更改、添加和编辑）现在会影响当前会话中的数据。但是，这些更改在页面刷新或关闭浏览器后将会丢失，因为它们未连接到永久数据库。
         </AlertDescription>
       </Alert>
 
@@ -74,7 +111,7 @@ export default function AdminProductsPage() {
         <CardHeader>
           <CardTitle>产品列表</CardTitle>
           <CardDescription>
-            查看和管理您商店中的所有产品。此处的库存和状态更改是模拟的，不会被持久化。
+            查看和管理您商店中的所有产品。库存和状态更改将在当前会话中保留。
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -96,10 +133,10 @@ export default function AdminProductsPage() {
                   <TableCell>{product.brand}</TableCell>
                   <TableCell className="text-right">${product.price.toFixed(2)}</TableCell>
                   <TableCell className="text-center">
-                     <input 
+                     <Input 
                         type="number"
-                        value={product.stock}
-                        onChange={(e) => handleStockChange(product.id, parseInt(e.target.value, 10))}
+                        defaultValue={product.stock} // Use defaultValue for inputs not controlled by react-hook-form
+                        onBlur={(e) => handleStockChange(product.id, e.target.value)}
                         className="w-20 p-1 border rounded-md text-center bg-input text-foreground"
                         min="0"
                      />
