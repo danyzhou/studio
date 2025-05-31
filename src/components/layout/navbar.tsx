@@ -2,15 +2,19 @@
 "use client";
 
 import Link from 'next/link';
-import { SprayCan, Menu, X, Globe } from 'lucide-react';
+import { SprayCan, Menu, X, Globe, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 
 const Navbar = () => {
@@ -19,10 +23,40 @@ const Navbar = () => {
     { href: '/products', label: 'Products' },
     { href: '/recommendations', label: 'Recommendations' },
     { href: '/contact', label: 'Contact' },
-    { href: '/admin/dashboard', label: 'Admin' }, // Added Admin link
+    { href: '/admin/dashboard', label: 'Admin' },
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [currentLanguage, setCurrentLanguage] = useState('en'); // 'en', 'es', 'zh', 'fr', 'de'
+
+  // Placeholder for language change logic
+  // In a real app, this would update a global state/context and potentially redirect or reload content
+  const handleLanguageChange = (lang: string) => {
+    setCurrentLanguage(lang);
+    console.log(`Language changed to: ${lang}`);
+    // Here you would typically use a library like next-intl or react-i18next to change the locale
+    // For example: router.push(pathname, { locale: lang });
+  };
+
+  const languageOptions = [
+    { value: 'en', label: 'English (US)' },
+    { value: 'es', label: 'Español' },
+    { value: 'zh', label: '中文 (简体)' },
+    { value: 'fr', label: 'Français' },
+    { value: 'de', label: 'Deutsch' },
+  ];
+
+  const LanguageSwitcherItems = () => (
+    <DropdownMenuRadioGroup value={currentLanguage} onValueChange={handleLanguageChange}>
+      <DropdownMenuLabel>选择语言</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      {languageOptions.map((lang) => (
+        <DropdownMenuRadioItem key={lang.value} value={lang.value}>
+          {lang.label}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
 
   return (
     <header className="bg-primary shadow-md sticky top-0 z-50">
@@ -33,7 +67,6 @@ const Navbar = () => {
             <span className="font-headline text-3xl font-bold text-accent-foreground">Scent Boutique</span>
           </Link>
           
-          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
               <Link
@@ -44,42 +77,29 @@ const Navbar = () => {
                 {item.label}
               </Link>
             ))}
-            {/* Language Switcher Placeholder */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
-                  <Globe className="h-5 w-5" />
-                  <span className="sr-only">Change language</span>
+                <Button variant="ghost" className="text-primary-foreground hover:text-accent px-2">
+                  <Globe className="h-5 w-5 mr-1" />
+                  {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || 'Language'}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => console.log("Switch to English")}>
-                  English
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => console.log("Switch to Spanish")}>
-                  Español
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end" className="w-48">
+                <LanguageSwitcherItems />
               </DropdownMenuContent>
             </DropdownMenu>
           </nav>
 
-          {/* Mobile Navigation Trigger */}
           <div className="md:hidden flex items-center">
-             {/* Language Switcher Placeholder for Mobile */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent mr-2">
+                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent mr-2">
                   <Globe className="h-5 w-5" />
                   <span className="sr-only">Change language</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                 <DropdownMenuItem onSelect={() => console.log("Switch to English")}>
-                  English
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => console.log("Switch to Spanish")}>
-                  Español
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end" className="w-48">
+                <LanguageSwitcherItems />
               </DropdownMenuContent>
             </DropdownMenu>
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
