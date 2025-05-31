@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import type { Product } from '@/types';
-import { getAllProducts } from '@/lib/mock-data';
+import { getAllProducts, getUniqueScentProfiles } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -17,8 +17,9 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import { PlusCircle, Edit, ExternalLink } from 'lucide-react';
+import { PlusCircle, Edit, ExternalLink, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -33,16 +34,16 @@ export default function AdminProductsPage() {
         p.id === productId ? { ...p, isActive: !p.isActive } : p
       )
     );
-    console.log(`已切换产品 ${productId} 的激活状态。新状态: ${!products.find(p => p.id === productId)?.isActive}`);
+    console.log(`已切换产品 ${productId} 的激活状态（模拟操作）。新状态: ${!products.find(p => p.id === productId)?.isActive}`);
   };
   
   const handleStockChange = (productId: string, newStock: number) => {
      setProducts(prevProducts =>
       prevProducts.map(p =>
-        p.id === productId ? { ...p, stock: newStock } : p
+        p.id === productId ? { ...p, stock: Math.max(0, newStock) } : p // Ensure stock is not negative
       )
     );
-    console.log(`已将产品 ${productId} 的库存更改为 ${newStock}。`);
+    console.log(`已将产品 ${productId} 的库存更改为 ${newStock}（模拟操作）。`);
   };
 
   return (
@@ -60,6 +61,14 @@ export default function AdminProductsPage() {
           </Link>
         </Button>
       </header>
+
+      <Alert variant="default" className="bg-accent/10 border-accent/50 text-accent-foreground">
+        <AlertCircle className="h-4 w-4 !text-accent" />
+        <AlertTitle className="text-accent">重要提示</AlertTitle>
+        <AlertDescription>
+          当前产品管理功能（包括库存、状态更改、添加和编辑）均基于前端模拟数据。所有更改将在页面刷新后丢失，不会被永久保存。完整的后台功能需要后端数据库支持。
+        </AlertDescription>
+      </Alert>
 
       <Card>
         <CardHeader>
@@ -129,9 +138,6 @@ export default function AdminProductsPage() {
           </Table>
         </CardContent>
       </Card>
-      <p className="text-xs text-muted-foreground text-center pt-4">
-        产品管理功能（如添加、编辑和图片上传）目前为占位符或模拟实现。真正的数据持久化需要后端集成。
-      </p>
     </div>
   );
 }
