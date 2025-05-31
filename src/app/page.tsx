@@ -1,11 +1,15 @@
+
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ProductCard from "@/components/products/product-card";
-import { getFeaturedProducts } from "@/lib/mock-data";
+import { getFeaturedProducts, getUniqueScentProfiles } from "@/lib/mock-data";
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
   const featuredProducts = getFeaturedProducts(3);
+  const uniqueScentProfiles = getUniqueScentProfiles();
 
   return (
     <div className="space-y-16">
@@ -28,8 +32,22 @@ export default function HomePage() {
             Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.
           </p>
           <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link href="/products">Explore Collection</Link>
+            <Link href="/products">Explore Collection <ArrowRight className="ml-2 h-5 w-5" /></Link>
           </Button>
+        </div>
+      </section>
+
+      {/* Browse by Scent Profile Section */}
+      <section>
+        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Explore Our Scents</h2>
+        <div className="flex flex-wrap justify-center gap-4">
+          {uniqueScentProfiles.map((profile) => (
+            <Button key={profile} variant="outline" size="lg" asChild className="border-primary text-primary hover:bg-primary/10 hover:text-primary-focus">
+              <Link href={`/products?filter_scentProfile=${encodeURIComponent(profile)}`}>
+                {profile}
+              </Link>
+            </Button>
+          ))}
         </div>
       </section>
 

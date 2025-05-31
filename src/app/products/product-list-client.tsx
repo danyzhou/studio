@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Product } from '@/types';
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from "@/components/ui/slider"
 import { Button } from '@/components/ui/button';
 import { XIcon, Search, Filter } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -17,29 +19,32 @@ interface ProductListClientProps {
   scentProfiles: string[];
 }
 
-const PRICE_RANGES = [
-  { label: 'Any Price', value: 'any' },
-  { label: '< $50', value: '0-50' },
-  { label: '$50 - $100', value: '50-100' },
-  { label: '$100 - $150', value: '100-150' },
-  { label: '> $150', value: '150-Infinity' },
-];
-
 export default function ProductListClient({ initialProducts, brands, scentProfiles: allScentProfiles }: ProductListClientProps) {
+  const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('all');
   const [selectedScentProfiles, setSelectedScentProfiles] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 200]); // Default max based on typical mock data
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 200]);
   const [maxPrice, setMaxPrice] = useState(200);
 
   useEffect(() => {
     const prices = initialProducts.map(p => p.price);
     const min = Math.floor(Math.min(0, ...prices));
-    const max = Math.ceil(Math.max(200, ...prices)); // Ensure max is at least 200
+    const max = Math.ceil(Math.max(200, ...prices));
     setPriceRange([min, max]);
     setMaxPrice(max);
   }, [initialProducts]);
 
+  useEffect(() => {
+    const initialProfileQuery = searchParams.get('filter_scentProfile');
+    if (initialProfileQuery) {
+      const decodedProfile = decodeURIComponent(initialProfileQuery);
+      if (allScentProfiles.includes(decodedProfile) && !selectedScentProfiles.includes(decodedProfile)) {
+        setSelectedScentProfiles([decodedProfile]);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, allScentProfiles]); // Only run when searchParams or allScentProfiles change.
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter(product => {
@@ -155,6 +160,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
         ) : (
           <div className="text-center py-12">
             <p className="text-xl text-muted-foreground">No products match your current filters.</p>
+            <Button onClick={resetFilters} variant="link" className="mt-4">Clear all filters</Button>
           </div>
         )}
       </main>
