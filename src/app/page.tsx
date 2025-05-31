@@ -19,8 +19,8 @@ const heroSlides = [
   {
     imageUrl: "https://placehold.co/1200x600.png",
     imageHint: "elegant perfume display",
-    altText: "Elegant display of Scent Boutique perfumes",
-    title: "Scent Boutique",
+    altText: "Elegant display of shibel perfumes",
+    title: "shibel",
     description: "Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.",
     buttonText: "Explore Collection",
     buttonLink: "/products",
@@ -32,7 +32,7 @@ const heroSlides = [
     title: "Pure Ingredients, Pure Luxury",
     description: "Crafted from the finest botanicals and essences from around the world.",
     buttonText: "Learn More",
-    buttonLink: "/about", 
+    buttonLink: "/about",
   },
   {
     imageUrl: "https://placehold.co/1200x600.png",
@@ -41,7 +41,28 @@ const heroSlides = [
     title: "New Arrivals",
     description: "Experience the latest additions to our exclusive fragrance line.",
     buttonText: "Shop New",
-    buttonLink: "/products?sort=newest", 
+    buttonLink: "/products?sort=newest",
+  },
+];
+
+const inspirationImages = [
+  {
+    src: "https://placehold.co/800x600.png",
+    alt: "Perfume lifestyle image 1",
+    hint: "perfume lifestyle",
+    caption: "Elegance in Every Drop",
+  },
+  {
+    src: "https://placehold.co/800x600.png",
+    alt: "Perfume lifestyle image 2",
+    hint: "scent bottle",
+    caption: "Crafted for You",
+  },
+  {
+    src: "https://placehold.co/800x600.png",
+    alt: "Perfume lifestyle image 3",
+    hint: "fragrance notes",
+    caption: "A Symphony of Scents",
   },
 ];
 
@@ -53,7 +74,7 @@ export default async function HomePage() {
     <div className="space-y-16">
       {/* Hero Section Carousel */}
       <section className="w-full">
-        <Carousel 
+        <Carousel
           className="w-full rounded-lg overflow-hidden shadow-xl"
           opts={{
             loop: true,
@@ -65,11 +86,11 @@ export default async function HomePage() {
                 <Image
                   src={slide.imageUrl}
                   alt={slide.altText}
-                  fill 
-                  style={{objectFit:"cover"}} 
+                  fill
+                  style={{objectFit:"cover"}}
                   quality={75}
                   className="opacity-40"
-                  priority={index === 0} 
+                  priority={index === 0}
                   data-ai-hint={slide.imageHint}
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-gradient-to-t from-black/50 via-transparent to-transparent">
@@ -109,13 +130,36 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Featured Inspiration Section */}
+      <section>
+        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Featured Inspiration</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {inspirationImages.map((img, index) => (
+            <div key={index} className="group relative overflow-hidden rounded-lg shadow-lg aspect-w-4 aspect-h-3">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                style={{objectFit:"cover"}}
+                className="transition-transform duration-300 group-hover:scale-105"
+                data-ai-hint={img.hint}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10"></div>
+              <div className="absolute bottom-0 left-0 p-4 md:p-6">
+                <h3 className="font-headline text-xl md:text-2xl text-white font-semibold">{img.caption}</h3>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <Separator className="my-12" />
 
       {/* Product Categories Sections */}
       {/* We need to iterate and await data for each category */}
       {await Promise.all(productCategories.map(async (category) => {
         const products = await getProductsByCategory(category.name, 3); // Now async
-        if (products.length === 0) return null; 
+        if (products.length === 0) return null;
         return (
           <section key={category.name}>
             <h2 className="font-headline text-4xl font-semibold text-center mb-10">{category.name}</h2>
