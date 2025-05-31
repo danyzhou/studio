@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag } from "lucide-react";
+import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardPage() {
@@ -93,6 +93,11 @@ export default function AdminDashboardPage() {
           <Button variant="outline" asChild>
             <Link href="/admin/categories">
              <Tag className="mr-2 h-4 w-4" /> 管理分类
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/admin/payments">
+             <CreditCard className="mr-2 h-4 w-4" /> 支付管理
             </Link>
           </Button>
           <Button variant="outline" disabled> {/* Placeholder */}
