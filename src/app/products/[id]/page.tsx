@@ -1,15 +1,16 @@
 
 import { getProductById, getAllProducts } from '@/lib/mock-data'; // getAllProducts will be used for generateStaticParams
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import StarRating from '@/components/products/star-rating';
 import ReviewCard from '@/components/products/review-card';
-import { ShoppingBag, ChevronLeft, AlertCircle } from 'lucide-react';
+import { ChevronLeft, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from '@/components/ui/button'; // Keep this for the "Back to Products" button
+import AddToCartButton from '@/components/products/add-to-cart-button'; // Import the new component
 
 interface ProductDetailPageProps {
   params: { id: string };
@@ -93,10 +94,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
           <p className="text-lg leading-relaxed">{product.longDescription || product.description}</p>
 
-          <Button size="lg" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={product.stock === 0 || !product.isActive}>
-            <ShoppingBag className="mr-2 h-5 w-5" /> 
-            {product.stock === 0 ? '缺货' : !product.isActive ? '暂不可用' : 'Add to Cart'}
-          </Button>
+          <AddToCartButton product={{ id: product.id, name: product.name, stock: product.stock, isActive: product.isActive }} />
           
           {!product.isActive && (
             <p className="text-sm text-destructive text-center font-medium">此产品当前不可用。</p>
