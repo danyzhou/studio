@@ -1,3 +1,4 @@
+
 import type { Product } from '@/types';
 
 export const mockProducts: Product[] = [
@@ -78,6 +79,54 @@ export const mockProducts: Product[] = [
     ],
     stock: 12,
   },
+  {
+    id: '5',
+    name: 'Ocean Breeze',
+    brand: 'AquaMarine',
+    description: 'A crisp aquatic fragrance that evokes a cool sea breeze.',
+    longDescription: 'Ocean Breeze transports you to the seaside with its invigorating blend of aquatic notes, sea salt, and a hint of coastal woods. It\'s a refreshing and clean scent, perfect for those who love the outdoors and the revitalizing power of the ocean.',
+    price: 65.00,
+    imageUrl: 'https://placehold.co/600x800.png',
+    imageHint: 'oceanic perfume',
+    scentProfile: ['Aquatic', 'Fresh'],
+    topNotes: ['Sea Salt', 'Bergamot'],
+    heartNotes: ['Marine Accord', 'Sage'],
+    baseNotes: ['Cedarwood', 'Ambergris'],
+    reviews: [],
+    stock: 18,
+  },
+  {
+    id: '6',
+    name: 'Spiced Amber',
+    brand: 'Ignis Aromatics',
+    description: 'A warm and inviting amber scent with a spicy kick.',
+    longDescription: 'Spiced Amber is a rich tapestry of warm amber, exotic spices, and smoldering woods. This comforting yet intriguing fragrance is perfect for cozy evenings and cooler months, creating an aura of warmth and sophistication.',
+    price: 95.00,
+    imageUrl: 'https://placehold.co/600x800.png',
+    imageHint: 'amber perfume',
+    scentProfile: ['Amber', 'Spicy', 'Warm'],
+    topNotes: ['Cardamom', 'Cinnamon'],
+    heartNotes: ['Amber', 'Clove'],
+    baseNotes: ['Sandalwood', 'Vanilla', 'Patchouli'],
+    reviews: [],
+    stock: 10,
+  },
+  {
+    id: '7',
+    name: 'Rose Petal Garden',
+    brand: 'Fleur & Co.',
+    description: 'A classic and romantic rose fragrance, like a walk in a blooming garden.',
+    longDescription: 'Rose Petal Garden is an ode to the timeless beauty of the rose. This elegant fragrance features a bouquet of freshly bloomed roses, enhanced by subtle green notes and a soft musky base. It is a truly romantic and feminine scent.',
+    price: 82.00,
+    imageUrl: 'https://placehold.co/600x800.png',
+    imageHint: 'rose perfume',
+    scentProfile: ['Floral', 'Rose'],
+    topNotes: ['Rose Water', 'Green Leaves'],
+    heartNotes: ['Damask Rose', 'Peony'],
+    baseNotes: ['White Musk', 'Violet'],
+    reviews: [],
+    stock: 14,
+  },
 ];
 
 export const getProductById = (id: string): Product | undefined => {
@@ -89,6 +138,7 @@ export const getAllProducts = (): Product[] => {
 };
 
 export const getFeaturedProducts = (count: number = 3): Product[] => {
+  // Simple featured: just take the first few. Could be more sophisticated.
   return mockProducts.slice(0, count);
 };
 
@@ -100,4 +150,22 @@ export const getUniqueBrands = (): string[] => {
 export const getUniqueScentProfiles = (): string[] => {
   const profiles = new Set(mockProducts.flatMap(p => p.scentProfile));
   return Array.from(profiles);
+};
+
+export const productCategories = [
+  { name: "Floral Bouquets", profiles: ["Floral", "Rose"] },
+  { name: "Fresh & Zesty", profiles: ["Fresh", "Citrus", "Green", "Aquatic"] },
+  { name: "Warm & Spicy Woods", profiles: ["Woody", "Spicy", "Amber", "Warm"] },
+  { name: "Mysterious Orientals", profiles: ["Oriental"] },
+  { name: "Soft & Sweet Musks", profiles: ["Musk", "Powdery", "Sweet"] },
+];
+
+export const getProductsByCategory = (categoryName: string, count: number = 3): Product[] => {
+  const category = productCategories.find(cat => cat.name === categoryName);
+  if (!category) return [];
+
+  const categoryProducts = mockProducts.filter(product =>
+    product.scentProfile.some(profile => category.profiles.includes(profile))
+  );
+  return categoryProducts.slice(0, count);
 };

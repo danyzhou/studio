@@ -12,6 +12,7 @@ import { Slider } from "@/components/ui/slider"
 import { Button } from '@/components/ui/button';
 import { XIcon, Search, Filter } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import { productCategories } from '@/lib/mock-data'; // Import productCategories
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -37,22 +38,44 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
 
   useEffect(() => {
     const initialProfileQuery = searchParams.get('filter_scentProfile');
+    const initialCategoryQuery = searchParams.get('filter_category');
+
+    let profilesToSet: string[] = [];
+
     if (initialProfileQuery) {
       const decodedProfile = decodeURIComponent(initialProfileQuery);
-      if (allScentProfiles.includes(decodedProfile) && !selectedScentProfiles.includes(decodedProfile)) {
-        setSelectedScentProfiles([decodedProfile]);
+      if (allScentProfiles.includes(decodedProfile)) {
+        profilesToSet.push(decodedProfile);
       }
     }
+    
+    if (initialCategoryQuery) {
+      const decodedCategoryName = decodeURIComponent(initialCategoryQuery);
+      const category = productCategories.find(cat => cat.name === decodedCategoryName);
+      if (category) {
+        profilesToSet = [...new Set([...profilesToSet, ...category.profiles])];
+      }
+    }
+    
+    if (profilesToSet.length > 0) {
+        // Filter profilesToSet to only include those present in allScentProfiles
+        const validProfilesToSet = profilesToSet.filter(profile => allScentProfiles.includes(profile));
+        setSelectedScentProfiles(prev => [...new Set([...prev, ...validProfilesToSet])]);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, allScentProfiles]); // Only run when searchParams or allScentProfiles change.
+  }, [searchParams, allScentProfiles]);
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter(product => {
       const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             product.brand.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesBrand = selectedBrand === 'all' || product.brand === selectedBrand;
+      
       const matchesScentProfile = selectedScentProfiles.length === 0 ||
-                                  selectedScentProfiles.every(profile => product.scentProfile.includes(profile));
+                                  selectedScentProfiles.every(profile => product.scentProfile.includes(profile)) || // existing logic
+                                  (selectedScentProfiles.length > 0 && product.scentProfile.some(p => selectedScentProfiles.includes(p))); // new: OR if ANY product profile is in selectedScentProfiles
+
+
       const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
       
       return matchesSearch && matchesBrand && matchesScentProfile && matchesPrice;
@@ -113,7 +136,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
 
         <div>
           <Label className="font-semibold">Scent Profile</Label>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2 space-y-2 max-h-60 overflow-y-auto">
             {allScentProfiles.map(profile => (
               <div key={profile} className="flex items-center space-x-2">
                 <Checkbox
