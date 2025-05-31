@@ -20,18 +20,20 @@ interface ProductListClientProps {
   scentProfiles: string[];
 }
 
+const NEW_DEFAULT_MAX_PRICE = 500;
+
 export default function ProductListClient({ initialProducts, brands, scentProfiles: allScentProfiles }: ProductListClientProps) {
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('all');
   const [selectedScentProfiles, setSelectedScentProfiles] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 200]);
-  const [maxPrice, setMaxPrice] = useState(200);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, NEW_DEFAULT_MAX_PRICE]);
+  const [maxPrice, setMaxPrice] = useState(NEW_DEFAULT_MAX_PRICE);
 
   useEffect(() => {
     const prices = initialProducts.map(p => p.price);
     const min = Math.floor(Math.min(0, ...prices));
-    const max = Math.ceil(Math.max(200, ...prices));
+    const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
     setPriceRange([min, max]);
     setMaxPrice(max);
   }, [initialProducts]);
@@ -94,7 +96,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     setSelectedScentProfiles([]);
     const prices = initialProducts.map(p => p.price);
     const min = Math.floor(Math.min(0, ...prices));
-    const max = Math.ceil(Math.max(200, ...prices));
+    const max = Math.ceil(Math.max(NEW_DEFAULT_MAX_PRICE, ...prices));
     setPriceRange([min, max]);
   };
 
@@ -190,3 +192,4 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     </div>
   );
 }
+
