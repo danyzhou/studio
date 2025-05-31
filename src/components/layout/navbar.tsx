@@ -2,10 +2,10 @@
 "use client";
 
 import Link from 'next/link';
-import { SprayCan, Menu, X, Globe, Check } from 'lucide-react';
+import { SprayCan, Menu, X, Globe } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,28 +17,59 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 
+interface NavItem {
+  href: string;
+  labelKey: keyof typeof navLabels;
+  adminOnly?: boolean;
+}
+
+const navLabels = {
+  home: { en: 'Home', es: 'Inicio', zh: '首页', fr: 'Accueil', de: 'Startseite' },
+  products: { en: 'Products', es: 'Productos', zh: '产品', fr: 'Produits', de: 'Produkte' },
+  recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlungen' },
+  contact: { en: 'Contact', es: 'Contacto', zh: '联系我们', fr: 'Contact', de: 'Kontakt' },
+  admin: { en: 'Admin', es: 'Admin', zh: '管理后台', fr: 'Admin', de: 'Admin' },
+};
+
+const brandTitleLabels = {
+  en: 'Scent Boutique',
+  es: 'Boutique de Aromas',
+  zh: '香水精品店',
+  fr: 'Boutique de Parfums',
+  de: 'Duft-Boutique',
+};
+
+const languageSwitcherLabels = {
+  en: 'Language',
+  es: 'Idioma',
+  zh: '语言',
+  fr: 'Langue',
+  de: 'Sprache',
+};
+
+type SupportedLanguages = 'en' | 'es' | 'zh' | 'fr' | 'de';
+
 const Navbar = () => {
-  const navItems = [
-    { href: '/', label: 'Home' },
-    { href: '/products', label: 'Products' },
-    { href: '/recommendations', label: 'Recommendations' },
-    { href: '/contact', label: 'Contact' },
-    { href: '/admin/dashboard', label: 'Admin' },
+  const navItems: NavItem[] = [
+    { href: '/', labelKey: 'home' },
+    { href: '/products', labelKey: 'products' },
+    { href: '/recommendations', labelKey: 'recommendations' },
+    { href: '/contact', labelKey: 'contact' },
+    { href: '/admin/dashboard', labelKey: 'admin', adminOnly: true },
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState('en'); // 'en', 'es', 'zh', 'fr', 'de'
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguages>('en');
 
-  // Placeholder for language change logic
-  // In a real app, this would update a global state/context and potentially redirect or reload content
   const handleLanguageChange = (lang: string) => {
-    setCurrentLanguage(lang);
-    console.log(`Language changed to: ${lang}`);
-    // Here you would typically use a library like next-intl or react-i18next to change the locale
-    // For example: router.push(pathname, { locale: lang });
+    if (['en', 'es', 'zh', 'fr', 'de'].includes(lang)) {
+      setCurrentLanguage(lang as SupportedLanguages);
+      console.log(`Language changed to: ${lang}`);
+      // In a real app: router.push(pathname, { locale: lang });
+    }
   };
 
-  const languageOptions = [
+  const languageOptions: { value: SupportedLanguages; label: string }[] = [
     { value: 'en', label: 'English (US)' },
     { value: 'es', label: 'Español' },
     { value: 'zh', label: '中文 (简体)' },
@@ -48,7 +79,7 @@ const Navbar = () => {
 
   const LanguageSwitcherItems = () => (
     <DropdownMenuRadioGroup value={currentLanguage} onValueChange={handleLanguageChange}>
-      <DropdownMenuLabel>选择语言</DropdownMenuLabel>
+      <DropdownMenuLabel>{languageSwitcherLabels[currentLanguage]}</DropdownMenuLabel>
       <DropdownMenuSeparator />
       {languageOptions.map((lang) => (
         <DropdownMenuRadioItem key={lang.value} value={lang.value}>
@@ -58,30 +89,36 @@ const Navbar = () => {
     </DropdownMenuRadioGroup>
   );
 
+  const getLabel = (labelKey: keyof typeof navLabels) => {
+    return navLabels[labelKey][currentLanguage] || navLabels[labelKey]['en'];
+  };
+
   return (
     <header className="bg-primary shadow-md sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <Link href="/" className="flex items-center space-x-2">
             <SprayCan className="h-8 w-8 text-accent" />
-            <span className="font-headline text-3xl font-bold text-accent-foreground">Scent Boutique</span>
+            <span className="font-headline text-3xl font-bold text-accent-foreground">
+              {brandTitleLabels[currentLanguage] || brandTitleLabels['en']}
+            </span>
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
               <Link
-                key={item.label}
+                key={item.labelKey}
                 href={item.href}
                 className="font-body text-lg text-primary-foreground hover:text-accent transition-colors duration-300"
               >
-                {item.label}
+                {getLabel(item.labelKey)}
               </Link>
             ))}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="text-primary-foreground hover:text-accent px-2">
                   <Globe className="h-5 w-5 mr-1" />
-                  {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || 'Language'}
+                  {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || languageSwitcherLabels[currentLanguage]}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -113,7 +150,9 @@ const Navbar = () => {
                 <div className="flex justify-between items-center mb-8">
                     <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <SprayCan className="h-7 w-7 text-accent" />
-                        <span className="font-headline text-2xl font-bold text-accent-foreground">Scent Boutique</span>
+                        <span className="font-headline text-2xl font-bold text-accent-foreground">
+                           {brandTitleLabels[currentLanguage] || brandTitleLabels['en']}
+                        </span>
                     </Link>
                     <SheetClose asChild>
                          <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
@@ -124,13 +163,13 @@ const Navbar = () => {
                 </div>
                 <nav className="flex flex-col space-y-4">
                   {navItems.map((item) => (
-                    <SheetClose asChild key={item.label}>
+                    <SheetClose asChild key={item.labelKey}>
                       <Link
                         href={item.href}
                         className="font-body text-xl hover:text-accent transition-colors duration-300 py-2"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        {item.label}
+                        {getLabel(item.labelKey)}
                       </Link>
                     </SheetClose>
                   ))}
@@ -145,3 +184,5 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+    
