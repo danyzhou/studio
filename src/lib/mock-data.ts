@@ -1,8 +1,114 @@
 
-import type { Product } from '@/types';
+import type { Product, NewProductData, Review } from '@/types';
+import { db } from './firebase';
+import {
+  collection,
+  getDocs,
+  getDoc,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  Timestamp,
+  query,
+  where,
+  limit as firestoreLimit,
+} from 'firebase/firestore';
 
-let productsData: Product[] = [
-  {
+const PRODUCTS_COLLECTION = 'products';
+
+// --- Product CRUD with Firestore ---
+
+export const getAllProducts = async (): Promise<Product[]> => {
+  try {
+    const productsCollection = collection(db, PRODUCTS_COLLECTION);
+    const productSnapshot = await getDocs(productsCollection);
+    const productList = productSnapshot.docs.map(docSnapshot => ({
+      id: docSnapshot.id,
+      ...docSnapshot.data(),
+    } as Product));
+    return productList;
+  } catch (error) {
+    console.error("Error fetching all products:", error);
+    return [];
+  }
+};
+
+export const getProductById = async (id: string): Promise<Product | null> => {
+  try {
+    const productDocRef = doc(db, PRODUCTS_COLLECTION, id);
+    const docSnap = await getDoc(productDocRef);
+    if (docSnap.exists()) {
+      return { id: docSnap.id, ...docSnap.data() } as Product;
+    } else {
+      console.log("No such product document!");
+      return null;
+    }
+  } catch (error) {
+    console.error("Error fetching product by ID:", error);
+    return null;
+  }
+};
+
+export const addProduct = async (productData: NewProductData): Promise<Product | null> => {
+  try {
+    const productsCollection = collection(db, PRODUCTS_COLLECTION);
+    // Add server-side timestamp if you want
+    // const dataToSave = { ...productData, createdAt: Timestamp.now(), updatedAt: Timestamp.now() };
+    const docRef = await addDoc(productsCollection, { ...productData, reviews: productData.reviews || [] });
+    return { id: docRef.id, ...productData, reviews: productData.reviews || [] } as Product;
+  } catch (error) {
+    console.error("Error adding product:", error);
+    return null;
+  }
+};
+
+export const updateProduct = async (productId: string, updates: Partial<Omit<Product, 'id'>>): Promise<Product | null> => {
+  try {
+    const productDocRef = doc(db, PRODUCTS_COLLECTION, productId);
+    // Add server-side timestamp if you want
+    // const dataToUpdate = { ...updates, updatedAt: Timestamp.now() };
+    await updateDoc(productDocRef, updates);
+    const updatedDoc = await getDoc(productDocRef);
+    if (updatedDoc.exists()) {
+      return { id: updatedDoc.id, ...updatedDoc.data() } as Product;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error updating product:", error);
+    return null;
+  }
+};
+
+export const deleteProduct = async (productId: string): Promise<boolean> => {
+  try {
+    const productDocRef = doc(db, PRODUCTS_COLLECTION, productId);
+    await deleteDoc(productDocRef);
+    return true;
+  } catch (error) {
+    console.error("Error deleting product:", error);
+    return false;
+  }
+}
+
+export const updateProductStock = async (productId: string, newStock: number): Promise<Product | null> => {
+  if (newStock < 0) {
+    console.error("Stock cannot be negative.");
+    return null; // Or throw an error
+  }
+  return updateProduct(productId, { stock: newStock });
+};
+
+export const toggleProductActive = async (productId: string, currentIsActive: boolean): Promise<Product | null> => {
+  return updateProduct(productId, { isActive: !currentIsActive });
+};
+
+
+// --- Keeping other mock data related functions for now, can be migrated to Firestore later ---
+
+// This initial productsData can be used to seed the database if needed, but will not be used for runtime data.
+const initialProductsData_DO_NOT_USE_FOR_RUNTIME: Product[] = [
+    {
     id: '1',
     name: 'Ephemeral Bloom',
     brand: 'Aura Fragrances',
@@ -43,7 +149,7 @@ let productsData: Product[] = [
     stock: 8,
     isActive: true,
   },
-  {
+   {
     id: '3',
     name: 'Citrus Grove',
     brand: 'Zest & Co.',
@@ -140,68 +246,33 @@ let productsData: Product[] = [
   },
 ];
 
-export const getAllProducts = (): Product[] => {
-  // Return a copy to prevent direct modification of productsData from outside,
-  // though functions within this module will modify it.
-  return [...productsData];
-};
 
-export const getProductById = (id: string): Product | undefined => {
-  return productsData.find(product => product.id === id);
-};
-
-export const addProduct = (productData: Omit<Product, 'id' | 'reviews' | 'imageUrl'> & { imageUrl?: string }): Product => {
-  const newId = String(Date.now() + Math.random()); // Simple unique ID for mock
-  const newProduct: Product = {
-    ...productData,
-    id: newId,
-    reviews: [], // New products start with no reviews
-    // Use provided imageUrl or a default placeholder if none (though form will likely provide one)
-    imageUrl: productData.imageUrl || `https://placehold.co/600x800.png?text=${encodeURIComponent(productData.name)}`,
-    isActive: productData.isActive !== undefined ? productData.isActive : true, // Default to active
-  };
-  productsData.push(newProduct);
-  return newProduct;
-};
-
-export const updateProduct = (productId: string, updates: Partial<Omit<Product, 'id'>>): Product | null => {
-  const productIndex = productsData.findIndex(p => p.id === productId);
-  if (productIndex === -1) {
-    return null;
+export const getFeaturedProducts = async (count: number = 3): Promise<Product[]> => {
+  try {
+    const productsCollection = collection(db, PRODUCTS_COLLECTION);
+    // Example: order by name and limit, or add a specific 'featured' field to your products
+    const q = query(productsCollection, where("isActive", "==", true), firestoreLimit(count));
+    const productSnapshot = await getDocs(q);
+    const productList = productSnapshot.docs.map(docSnapshot => ({
+      id: docSnapshot.id,
+      ...docSnapshot.data(),
+    } as Product));
+    return productList;
+  } catch (error) {
+    console.error("Error fetching featured products:", error);
+    return [];
   }
-  productsData[productIndex] = { ...productsData[productIndex], ...updates };
-  return productsData[productIndex];
 };
 
-export const updateProductStock = (productId: string, newStock: number): Product | null => {
-  const product = getProductById(productId);
-  if (product) {
-    product.stock = Math.max(0, newStock); // Ensure stock is not negative
-    return updateProduct(productId, { stock: product.stock });
-  }
-  return null;
-};
-
-export const toggleProductActive = (productId: string): Product | null => {
-  const product = getProductById(productId);
-  if (product) {
-    return updateProduct(productId, { isActive: !product.isActive });
-  }
-  return null;
-};
-
-
-export const getFeaturedProducts = (count: number = 3): Product[] => {
-  return productsData.slice(0, count);
-};
-
-export const getUniqueBrands = (): string[] => {
-  const brands = new Set(productsData.map(p => p.brand));
+export const getUniqueBrands = async (): Promise<string[]> => {
+  const products = await getAllProducts();
+  const brands = new Set(products.map(p => p.brand));
   return Array.from(brands);
 };
 
-export const getUniqueScentProfiles = (): string[] => {
-  const profiles = new Set(productsData.flatMap(p => p.scentProfile));
+export const getUniqueScentProfiles = async (): Promise<string[]> => {
+  const products = await getAllProducts();
+  const profiles = new Set(products.flatMap(p => p.scentProfile));
   return Array.from(profiles);
 };
 
@@ -213,12 +284,44 @@ export const productCategories = [
   { name: "Soft & Sweet Musks", profiles: ["Musk", "Powdery", "Sweet"] },
 ];
 
-export const getProductsByCategory = (categoryName: string, count: number = Infinity): Product[] => {
+// This function will need to fetch products and then filter, or be adapted for more complex Firestore queries
+export const getProductsByCategory = async (categoryName: string, count: number = Infinity): Promise<Product[]> => {
   const category = productCategories.find(cat => cat.name === categoryName);
   if (!category) return [];
 
-  const categoryProducts = productsData.filter(product =>
+  // Basic implementation: Fetch all and filter. For larger datasets, optimize with specific Firestore queries.
+  const allProducts = await getAllProducts();
+  const categoryProducts = allProducts.filter(product =>
     product.isActive && product.scentProfile.some(profile => category.profiles.includes(profile))
   );
   return categoryProducts.slice(0, count);
 };
+
+// You might want a function to seed your database with initialProductsData_DO_NOT_USE_FOR_RUNTIME
+// This is a manual step you'd run once, or adapt into an admin function.
+// Example (run this manually or via a script if needed):
+/*
+export const seedDatabase = async () => {
+  console.log("Seeding database...");
+  const productsCollection = collection(db, PRODUCTS_COLLECTION);
+  // Optional: Check if collection is empty before seeding
+  // const snapshot = await getDocs(productsCollection);
+  // if (!snapshot.empty) {
+  //   console.log("Database already contains products. Skipping seed.");
+  //   return;
+  // }
+
+  for (const product of initialProductsData_DO_NOT_USE_FOR_RUNTIME) {
+    // Firestore auto-generates IDs, so we don't pass product.id from mock
+    const { id, ...dataToSeed } = product; 
+    try {
+      await addDoc(productsCollection, dataToSeed);
+      console.log(`Added product: ${dataToSeed.name}`);
+    } catch (e) {
+      console.error("Error adding document: ", e);
+    }
+  }
+  console.log("Database seeding completed.");
+};
+*/
+

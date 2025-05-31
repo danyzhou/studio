@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,9 +15,9 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { getProductById as apiGetProductById, getUniqueScentProfiles, updateProduct as apiUpdateProduct } from '@/lib/mock-data';
+import { getProductById as apiGetProductById, getUniqueScentProfiles as getMockUniqueScentProfiles, updateProduct as apiUpdateProduct } from '@/lib/mock-data';
 import type { Product } from '@/types';
-import { ArrowLeft, UploadCloud, AlertCircle } from 'lucide-react';
+import { ArrowLeft, UploadCloud, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -33,18 +33,15 @@ const productSchema = z.object({
   heartNotes: z.string().optional(),
   baseNotes: z.string().optional(),
   ingredients: z.string().optional(),
-  // imageUrl: z.string().optional(), // Will be handled based on existing or new "upload"
   imageHint: z.string().max(50, { message: '图片提示最多50个字符。' }).optional(),
   isActive: z.boolean().default(true),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
-const uniqueScentProfiles = getUniqueScentProfiles();
-
 // Helper to convert comma-separated string to string array
 const stringToArray = (str: string | undefined): string[] | undefined => {
-  if (!str) return undefined;
+  if (!str || str.trim() === '') return undefined;
   return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
 };
 
@@ -61,20 +58,30 @@ export default function EditProductPage() {
   const { toast } = useToast();
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingProduct, setIsFetchingProduct] = useState(true);
   const [fileName, setFileName] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
-
+  const [uniqueScentProfiles, setUniqueScentProfiles] = useState<string[]>([]);
 
   const productId = typeof params.id === 'string' ? params.id : '';
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    // Default values will be set by useEffect once product is fetched
   });
-
+  
+  // Fetch scent profiles on mount
   useEffect(() => {
+    const fetchProfiles = async () => {
+        const profiles = await getMockUniqueScentProfiles(); // Still uses mock for now
+        setUniqueScentProfiles(profiles);
+    };
+    fetchProfiles();
+  }, []);
+
+  const fetchProductData = useCallback(async () => {
     if (productId) {
-      const fetchedProduct = apiGetProductById(productId);
+      setIsFetchingProduct(true);
+      const fetchedProduct = await apiGetProductById(productId);
       if (fetchedProduct) {
         setProduct(fetchedProduct);
         form.reset({
@@ -92,28 +99,33 @@ export default function EditProductPage() {
           imageHint: fetchedProduct.imageHint || '',
           isActive: fetchedProduct.isActive,
         });
-        setImageBase64(fetchedProduct.imageUrl); // Store original image for display
+        setImageBase64(fetchedProduct.imageUrl); 
         if (fetchedProduct.imageUrl && !fetchedProduct.imageUrl.startsWith('data:')) {
             try {
                 const url = new URL(fetchedProduct.imageUrl);
                 const pathParts = url.pathname.split('/');
-                setFileName(pathParts[pathParts.length -1] || '已上传图片');
+                setFileName(decodeURIComponent(pathParts[pathParts.length -1]) || '已上传图片');
             } catch (e) {
                  setFileName('已上传图片'); 
             }
-        } else if (fetchedProduct.imageUrl.startsWith('data:')) {
-            setFileName('自定义图片');
+        } else if (fetchedProduct.imageUrl && fetchedProduct.imageUrl.startsWith('data:')) {
+            setFileName('自定义图片预览');
         }
       } else {
         toast({
           title: '错误',
-          description: '未找到指定的产品。',
+          description: '未找到指定的产品或无法从 Firestore 加载。',
           variant: 'destructive',
         });
         router.push('/admin/products');
       }
+      setIsFetchingProduct(false);
     }
   }, [productId, form, router, toast]);
+
+  useEffect(() => {
+    fetchProductData();
+  }, [fetchProductData]);
 
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
     if (!product) return;
@@ -125,23 +137,25 @@ export default function EditProductPage() {
       heartNotes: stringToArray(data.heartNotes),
       baseNotes: stringToArray(data.baseNotes),
       ingredients: stringToArray(data.ingredients),
-      // If a new file was selected, imageBase64 will have the new dataURL.
-      // Otherwise, it retains the original product.imageUrl.
-      imageUrl: imageBase64 || product.imageUrl,
+      imageUrl: imageBase64 || product.imageUrl, // Use new base64 if "uploaded", else existing URL
       imageHint: data.imageHint,
     };
     
     try {
-      apiUpdateProduct(productId, productToUpdate);
-      toast({
-        title: '产品已更新',
-        description: `产品 "${data.name}" 已成功更新（当前会话有效）。`,
-      });
-      router.push('/admin/products');
+      const updatedProduct = await apiUpdateProduct(productId, productToUpdate);
+      if (updatedProduct) {
+        toast({
+          title: '产品已更新',
+          description: `产品 "${updatedProduct.name}" 已成功更新到 Firestore。`,
+        });
+        router.push('/admin/products');
+      } else {
+         throw new Error('Failed to update product in Firestore');
+      }
     } catch (error) {
       toast({
         title: '更新失败',
-        description: '更新产品时出错。',
+        description: `更新产品时出错: ${error instanceof Error ? error.message : '未知错误'}`,
         variant: 'destructive',
       });
     } finally {
@@ -152,25 +166,31 @@ export default function EditProductPage() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
+        toast({ title: '无效文件类型', description: '请上传 PNG, JPG, 或 GIF 图片。', variant: 'destructive' });
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit example
+        toast({ title: '文件过大', description: '图片大小不能超过 2MB。', variant: 'destructive' });
+        return;
+      }
       setFileName(file.name);
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImageBase64(reader.result as string); // This will be the new image data URI
+        setImageBase64(reader.result as string);
       };
       reader.readAsDataURL(file);
     } else {
-      // If no file is selected, retain original image info unless it's cleared
-      // For this mock, we don't have a "clear image" button, so we just keep existing
       if (product) {
         setImageBase64(product.imageUrl);
          if (product.imageUrl && !product.imageUrl.startsWith('data:')) {
             try {
                 const url = new URL(product.imageUrl);
                 const pathParts = url.pathname.split('/');
-                setFileName(pathParts[pathParts.length -1] || '已上传图片');
+                setFileName(decodeURIComponent(pathParts[pathParts.length -1]) || '已上传图片');
             } catch (e) { setFileName('已上传图片'); }
-        } else if (product.imageUrl.startsWith('data:')) {
-            setFileName('自定义图片');
+        } else if (product.imageUrl && product.imageUrl.startsWith('data:')) {
+            setFileName('自定义图片预览');
         } else {
             setFileName(null);
         }
@@ -182,22 +202,23 @@ export default function EditProductPage() {
   };
 
 
-  if (!product && productId) {
+  if (isFetchingProduct && productId) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <p>正在加载产品信息...</p>
+      <div className="flex flex-col items-center justify-center h-screen space-y-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-muted-foreground">正在从 Firestore 加载产品信息...</p>
       </div>
     );
   }
 
-  if (!product) {
+  if (!product && !isFetchingProduct) {
     return (
         <div className="space-y-8 p-4 md:p-8">
              <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>加载产品失败</AlertTitle>
                 <AlertDescription>
-                无法加载产品数据，可能产品ID无效。请返回产品列表。
+                无法加载产品数据，可能产品ID无效或数据库连接问题。请返回产品列表。
                 <Button variant="link" asChild className="mt-2">
                     <Link href="/admin/products">返回产品列表</Link>
                 </Button>
@@ -206,13 +227,15 @@ export default function EditProductPage() {
         </div>
     );
   }
+  
+  if (!product) return null; // Should be covered by above, but as a fallback
 
   return (
     <div className="space-y-8">
       <header className="flex justify-between items-center">
         <div>
           <h1 className="font-headline text-4xl font-bold">编辑产品: {form.getValues('name') || product.name}</h1>
-          <p className="text-lg text-muted-foreground">修改以下表单以更新产品信息。</p>
+          <p className="text-lg text-muted-foreground">修改以下表单以更新 Firestore 中的产品信息。</p>
         </div>
         <Button variant="outline" asChild>
           <Link href="/admin/products">
@@ -223,9 +246,9 @@ export default function EditProductPage() {
 
        <Alert variant="default" className="bg-accent/10 border-accent/50 text-accent-foreground">
         <AlertCircle className="h-4 w-4 !text-accent" />
-        <AlertTitle className="text-accent">模拟操作提示</AlertTitle>
+        <AlertTitle className="text-accent">Firestore 集成提示</AlertTitle>
         <AlertDescription>
-          提交此表单将更新产品（在当前会话中有效）。图片上传功能仅为UI占位符，使用Base64预览。
+          提交此表单将更新 Firebase Firestore 数据库中的产品数据。图片上传功能仅为UI占位符。
         </AlertDescription>
       </Alert>
 
@@ -323,7 +346,7 @@ export default function EditProductPage() {
               </div>
               
               <FormItem>
-                <FormLabel>产品图片</FormLabel>
+                <FormLabel>产品图片 (占位符)</FormLabel>
                 <FormControl>
                   <div className="flex items-center justify-center w-full">
                     <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted">
@@ -336,14 +359,14 @@ export default function EditProductPage() {
                             <p className="mb-1 text-sm text-muted-foreground">
                                 <span className="font-semibold">点击更改图片</span> 或拖拽文件
                             </p>
-                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF</p>
+                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF (最大 2MB)</p>
                              {fileName && <p className="text-xs text-accent mt-1">{fileName}</p>}
                         </div>
                         <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/gif" />
                     </Label>
                   </div>
                 </FormControl>
-                <FormDescription>当前图片: {fileName || '未选择图片'}。选择新文件将替换（Base64预览）。</FormDescription>
+                <FormDescription>当前图片: {fileName || '未选择图片'}。选择新文件将替换预览，理想情况下应上传到云存储并更新URL。</FormDescription>
                 <FormMessage />
               </FormItem>
                <FormField
@@ -369,7 +392,7 @@ export default function EditProductPage() {
                     <FormLabel>香型</FormLabel>
                     <FormDescription>选择一个或多个最能描述此产品的香型。</FormDescription>
                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-2">
-                      {uniqueScentProfiles.map((profile) => (
+                      {uniqueScentProfiles.length > 0 ? uniqueScentProfiles.map((profile) => (
                         <FormField
                           key={profile}
                           control={form.control}
@@ -399,7 +422,7 @@ export default function EditProductPage() {
                             );
                           }}
                         />
-                      ))}
+                      )) : <p className="text-muted-foreground text-sm col-span-full">正在加载香型...</p>}
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -483,8 +506,8 @@ export default function EditProductPage() {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? '正在更新...' : '更新产品'}
+              <Button type="submit" disabled={isLoading || isFetchingProduct} className="w-full">
+                {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> 正在更新...</> : '更新产品到 Firestore'}
               </Button>
             </CardFooter>
           </Card>

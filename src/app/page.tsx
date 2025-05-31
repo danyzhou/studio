@@ -13,6 +13,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { unstable_noStore as noStore } from 'next/cache';
 
 const heroSlides = [
   {
@@ -31,7 +32,7 @@ const heroSlides = [
     title: "Pure Ingredients, Pure Luxury",
     description: "Crafted from the finest botanicals and essences from around the world.",
     buttonText: "Learn More",
-    buttonLink: "/about", // Assuming an about page might exist or be created
+    buttonLink: "/about", 
   },
   {
     imageUrl: "https://placehold.co/1200x600.png",
@@ -40,12 +41,13 @@ const heroSlides = [
     title: "New Arrivals",
     description: "Experience the latest additions to our exclusive fragrance line.",
     buttonText: "Shop New",
-    buttonLink: "/products?sort=newest", // Assuming a sort parameter
+    buttonLink: "/products?sort=newest", 
   },
 ];
 
-export default function HomePage() {
-  const uniqueScentProfiles = getUniqueScentProfiles();
+export default async function HomePage() {
+  noStore(); // Opt out of caching for this page as product data is dynamic
+  const uniqueScentProfiles = await getUniqueScentProfiles(); // Now async
 
   return (
     <div className="space-y-16">
@@ -63,11 +65,11 @@ export default function HomePage() {
                 <Image
                   src={slide.imageUrl}
                   alt={slide.altText}
-                  fill // Changed from layout="fill"
-                  style={{objectFit:"cover"}} // Changed from objectFit="cover"
+                  fill 
+                  style={{objectFit:"cover"}} 
                   quality={75}
                   className="opacity-40"
-                  priority={index === 0} // Prioritize loading the first image
+                  priority={index === 0} 
                   data-ai-hint={slide.imageHint}
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-gradient-to-t from-black/50 via-transparent to-transparent">
@@ -110,8 +112,9 @@ export default function HomePage() {
       <Separator className="my-12" />
 
       {/* Product Categories Sections */}
-      {productCategories.map((category) => {
-        const products = getProductsByCategory(category.name, 3);
+      {/* We need to iterate and await data for each category */}
+      {await Promise.all(productCategories.map(async (category) => {
+        const products = await getProductsByCategory(category.name, 3); // Now async
         if (products.length === 0) return null; 
         return (
           <section key={category.name}>
@@ -130,7 +133,7 @@ export default function HomePage() {
             </div>
           </section>
         );
-      })}
+      }))}
     </div>
   );
 }

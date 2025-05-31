@@ -15,10 +15,10 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { getUniqueScentProfiles, addProduct as apiAddProduct } from '@/lib/mock-data';
-import { ArrowLeft, UploadCloud, AlertCircle } from 'lucide-react';
+import { getUniqueScentProfiles as getMockUniqueScentProfiles, addProduct as apiAddProduct } from '@/lib/mock-data'; // getUniqueScentProfiles will be updated
+import { ArrowLeft, UploadCloud, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import type { Product } from '@/types';
+import type { NewProductData } from '@/types';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const productSchema = z.object({
@@ -33,18 +33,15 @@ const productSchema = z.object({
   heartNotes: z.string().optional(), 
   baseNotes: z.string().optional(),
   ingredients: z.string().optional(),
-  // imageUrl: z.string().optional(), // Not directly submitted by form; handled separately
   imageHint: z.string().max(50, { message: '图片提示最多50个字符。' }).optional(),
   isActive: z.boolean().default(true),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
-const uniqueScentProfiles = getUniqueScentProfiles();
-
 // Helper to convert comma-separated string to string array
 const stringToArray = (str: string | undefined): string[] | undefined => {
-  if (!str) return undefined;
+  if (!str || str.trim() === '') return undefined;
   return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
 };
 
@@ -54,6 +51,13 @@ export default function AddProductPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [uniqueScentProfiles, setUniqueScentProfiles] = useState<string[]>([]);
+
+  // Fetch scent profiles on mount - in a real app these might come from DB too
+  useState(async () => {
+    const profiles = await getMockUniqueScentProfiles(); // Still uses mock for now, can be adapted
+    setUniqueScentProfiles(profiles);
+  });
 
 
   const form = useForm<ProductFormValues>({
@@ -78,29 +82,34 @@ export default function AddProductPage() {
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
     setIsLoading(true);
     
-    const productToSave: Omit<Product, 'id' | 'reviews'> = {
+    const productToSave: NewProductData = {
       ...data,
       topNotes: stringToArray(data.topNotes),
       heartNotes: stringToArray(data.heartNotes),
       baseNotes: stringToArray(data.baseNotes),
       ingredients: stringToArray(data.ingredients),
-      // For mock, use placeholder if no image is "uploaded"
-      // In a real app, imageUrl would come from an upload service.
+      // For real persistence, imageUrl should come from an upload service.
+      // For now, use placeholder or base64 if "uploaded".
       imageUrl: imageBase64 || `https://placehold.co/600x800.png?text=${encodeURIComponent(data.name)}`,
       imageHint: data.imageHint,
+      reviews: [], // New products start with no reviews
     };
 
     try {
-      apiAddProduct(productToSave); // This now updates the in-memory array
-      toast({
-        title: '产品已添加',
-        description: `产品 "${data.name}" 已成功添加到系统中（当前会话有效）。`,
-      });
-      router.push('/admin/products');
+      const newProduct = await apiAddProduct(productToSave);
+      if (newProduct) {
+        toast({
+          title: '产品已添加',
+          description: `产品 "${newProduct.name}" 已成功添加到 Firestore 数据库。`,
+        });
+        router.push('/admin/products');
+      } else {
+        throw new Error('Failed to add product to Firestore');
+      }
     } catch (error) {
        toast({
         title: '添加失败',
-        description: '添加产品时出错。',
+        description: `添加产品时出错: ${error instanceof Error ? error.message : '未知错误'}`,
         variant: 'destructive',
       });
     } finally {
@@ -111,8 +120,17 @@ export default function AddProductPage() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Basic validation for file type and size (example)
+      if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
+        toast({ title: '无效文件类型', description: '请上传 PNG, JPG, 或 GIF 图片。', variant: 'destructive' });
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit example
+        toast({ title: '文件过大', description: '图片大小不能超过 2MB。', variant: 'destructive' });
+        return;
+      }
+
       setFileName(file.name);
-      // Simulate image preview by converting to base64 (not for actual upload in this mock)
       const reader = new FileReader();
       reader.onloadend = () => {
         setImageBase64(reader.result as string);
@@ -129,7 +147,7 @@ export default function AddProductPage() {
       <header className="flex justify-between items-center">
         <div>
           <h1 className="font-headline text-4xl font-bold">添加新产品</h1>
-          <p className="text-lg text-muted-foreground">填写以下表单以创建新产品。</p>
+          <p className="text-lg text-muted-foreground">填写以下表单以创建新产品并保存到 Firestore。</p>
         </div>
         <Button variant="outline" asChild>
           <Link href="/admin/products">
@@ -140,9 +158,9 @@ export default function AddProductPage() {
 
       <Alert variant="default" className="bg-accent/10 border-accent/50 text-accent-foreground">
         <AlertCircle className="h-4 w-4 !text-accent" />
-        <AlertTitle className="text-accent">模拟操作提示</AlertTitle>
+        <AlertTitle className="text-accent">Firestore 集成提示</AlertTitle>
         <AlertDescription>
-          提交此表单将创建产品（在当前会话中有效）。图片上传功能仅为UI占位符，使用Base64预览。
+          提交此表单会将产品数据保存到您的 Firebase Firestore 数据库。图片上传功能仅为UI占位符（使用Base64预览），实际图片存储需要额外设置。
         </AlertDescription>
       </Alert>
 
@@ -240,7 +258,7 @@ export default function AddProductPage() {
               </div>
               
               <FormItem>
-                <FormLabel>产品图片</FormLabel>
+                <FormLabel>产品图片 (占位符)</FormLabel>
                 <FormControl>
                   <div className="flex items-center justify-center w-full">
                     <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted">
@@ -253,14 +271,14 @@ export default function AddProductPage() {
                             <p className="mb-1 text-sm text-muted-foreground">
                                 <span className="font-semibold">点击上传</span> 或拖拽文件到此处
                             </p>
-                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF</p>
+                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF (最大 2MB)</p>
                             {fileName && <p className="text-xs text-accent mt-1">{fileName}</p>}
                         </div>
                         <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/gif" />
                     </Label>
                   </div>
                 </FormControl>
-                <FormDescription>选择一张产品图片。图片将以Base64格式预览，不会实际上传。</FormDescription>
+                <FormDescription>选择一张产品图片。图片将以Base64格式预览，理想情况下应上传到云存储 (如 Firebase Storage) 并保存URL。</FormDescription>
                 <FormMessage />
               </FormItem>
                <FormField
@@ -287,7 +305,7 @@ export default function AddProductPage() {
                     <FormLabel>香型</FormLabel>
                     <FormDescription>选择一个或多个最能描述此产品的香型。</FormDescription>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-2">
-                      {uniqueScentProfiles.map((profile) => (
+                      {uniqueScentProfiles.length > 0 ? uniqueScentProfiles.map((profile) => (
                         <FormField
                           key={profile}
                           control={form.control}
@@ -316,7 +334,7 @@ export default function AddProductPage() {
                             );
                           }}
                         />
-                      ))}
+                      )) : <p className="text-muted-foreground text-sm col-span-full">正在加载香型...</p>}
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -401,7 +419,7 @@ export default function AddProductPage() {
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? '正在添加...' : '添加产品'}
+                {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> 正在添加...</> : '添加产品到 Firestore'}
               </Button>
             </CardFooter>
           </Card>
