@@ -1,3 +1,4 @@
+
 export interface Review {
   id: string;
   author: string;
@@ -22,4 +23,5 @@ export interface Product {
   ingredients?: string[];
   reviews: Review[];
   stock: number;
+  isActive: boolean; // Added for enabling/disabling product
 }

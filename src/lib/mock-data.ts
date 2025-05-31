@@ -21,6 +21,7 @@ export const mockProducts: Product[] = [
       { id: 'r2', author: 'Sarah K.', rating: 4, comment: 'Beautiful floral notes, lasts quite long.', date: '2023-06-15' },
     ],
     stock: 15,
+    isActive: true,
   },
   {
     id: '2',
@@ -40,6 +41,7 @@ export const mockProducts: Product[] = [
       { id: 'r3', author: 'Mike P.', rating: 5, comment: 'Incredible depth and complexity. My new favorite.', date: '2023-07-01' },
     ],
     stock: 8,
+    isActive: true,
   },
   {
     id: '3',
@@ -60,6 +62,7 @@ export const mockProducts: Product[] = [
       { id: 'r5', author: 'Tom B.', rating: 5, comment: 'Sharp and clean, exactly what I wanted.', date: '2023-08-22' },
     ],
     stock: 22,
+    isActive: true,
   },
   {
     id: '4',
@@ -78,6 +81,7 @@ export const mockProducts: Product[] = [
       { id: 'r6', author: 'Chloe M.', rating: 5, comment: 'So cozy and elegant. I get so many compliments!', date: '2024-01-10' },
     ],
     stock: 12,
+    isActive: true,
   },
   {
     id: '5',
@@ -94,6 +98,7 @@ export const mockProducts: Product[] = [
     baseNotes: ['Cedarwood', 'Ambergris'],
     reviews: [],
     stock: 18,
+    isActive: true,
   },
   {
     id: '6',
@@ -110,6 +115,7 @@ export const mockProducts: Product[] = [
     baseNotes: ['Sandalwood', 'Vanilla', 'Patchouli'],
     reviews: [],
     stock: 10,
+    isActive: true,
   },
   {
     id: '7',
@@ -126,6 +132,7 @@ export const mockProducts: Product[] = [
     baseNotes: ['White Musk', 'Violet'],
     reviews: [],
     stock: 14,
+    isActive: true,
   },
 ];
 

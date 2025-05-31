@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart, Package, ShoppingBag, Users, LogOut } from "lucide-react";
+import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardPage() {
@@ -78,10 +78,26 @@ export default function AdminDashboardPage() {
 
       <div className="space-y-4">
         <h2 className="font-headline text-2xl font-semibold">Quick Actions</h2>
-        <div className="flex space-x-4">
-          <Button variant="outline">Manage Products</Button>
-          <Button variant="outline">View Orders</Button>
-          <Button variant="outline">User Management</Button>
+        <div className="flex flex-wrap gap-4">
+          <Button variant="outline" asChild>
+            <Link href="/admin/products">
+              <Package className="mr-2 h-4 w-4" /> Manage Products
+            </Link>
+          </Button>
+          <Button variant="outline" disabled> {/* Placeholder */}
+            <ShoppingBag className="mr-2 h-4 w-4" /> View Orders
+          </Button>
+          <Button variant="outline" disabled> {/* Placeholder */}
+            <Users className="mr-2 h-4 w-4" /> User Management
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/admin/categories">
+             <Tag className="mr-2 h-4 w-4" /> Manage Categories
+            </Link>
+          </Button>
+          <Button variant="outline" disabled> {/* Placeholder */}
+            <Settings className="mr-2 h-4 w-4" /> Site Settings
+          </Button>
         </div>
       </div>
        <p className="text-sm text-muted-foreground pt-8">
