@@ -6,34 +6,91 @@ import { getProductsByCategory, getUniqueScentProfiles, productCategories } from
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+
+const heroSlides = [
+  {
+    imageUrl: "https://placehold.co/1200x600.png",
+    imageHint: "elegant perfume display",
+    altText: "Elegant display of Scent Boutique perfumes",
+    title: "Scent Boutique",
+    description: "Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.",
+    buttonText: "Explore Collection",
+    buttonLink: "/products",
+  },
+  {
+    imageUrl: "https://placehold.co/1200x600.png",
+    imageHint: "fragrance ingredients",
+    altText: "Natural ingredients used in perfumes",
+    title: "Pure Ingredients, Pure Luxury",
+    description: "Crafted from the finest botanicals and essences from around the world.",
+    buttonText: "Learn More",
+    buttonLink: "/about", // Assuming an about page might exist or be created
+  },
+  {
+    imageUrl: "https://placehold.co/1200x600.png",
+    imageHint: "luxury scent bottle",
+    altText: "A luxurious perfume bottle",
+    title: "New Arrivals",
+    description: "Experience the latest additions to our exclusive fragrance line.",
+    buttonText: "Shop New",
+    buttonLink: "/products?sort=newest", // Assuming a sort parameter
+  },
+];
 
 export default function HomePage() {
   const uniqueScentProfiles = getUniqueScentProfiles();
 
   return (
     <div className="space-y-16">
-      {/* Hero Section */}
-      <section className="relative h-[60vh] min-h-[400px] rounded-lg overflow-hidden shadow-xl flex items-center justify-center text-center p-8 bg-gradient-to-br from-primary to-secondary">
-        <Image 
-          src="https://placehold.co/1200x600.png" 
-          alt="Abstract perfume background"
-          layout="fill"
-          objectFit="cover"
-          quality={75}
-          className="opacity-30"
-          data-ai-hint="abstract perfume"
-        />
-        <div className="relative z-10">
-          <h1 className="font-headline text-5xl md:text-7xl font-bold text-accent-foreground mb-6 leading-tight">
-            Scent Boutique
-          </h1>
-          <p className="font-body text-xl md:text-2xl text-primary-foreground mb-8 max-w-2xl mx-auto">
-            Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.
-          </p>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link href="/products">Explore Collection <ArrowRight className="ml-2 h-5 w-5" /></Link>
-          </Button>
-        </div>
+      {/* Hero Section Carousel */}
+      <section className="w-full">
+        <Carousel 
+          className="w-full rounded-lg overflow-hidden shadow-xl"
+          opts={{
+            loop: true,
+          }}
+        >
+          <CarouselContent>
+            {heroSlides.map((slide, index) => (
+              <CarouselItem key={index} className="relative h-[60vh] min-h-[400px] md:h-[70vh]">
+                <Image
+                  src={slide.imageUrl}
+                  alt={slide.altText}
+                  fill // Changed from layout="fill"
+                  style={{objectFit:"cover"}} // Changed from objectFit="cover"
+                  quality={75}
+                  className="opacity-40"
+                  priority={index === 0} // Prioritize loading the first image
+                  data-ai-hint={slide.imageHint}
+                />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-gradient-to-t from-black/50 via-transparent to-transparent">
+                  <div className="relative z-10 max-w-3xl">
+                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-white mb-6 leading-tight shadow-md">
+                      {slide.title}
+                    </h1>
+                    <p className="font-body text-xl md:text-2xl text-gray-200 mb-8 shadow-sm">
+                      {slide.description}
+                    </p>
+                    <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 text-lg px-8 py-4">
+                      <Link href={slide.buttonLink}>
+                        {slide.buttonText} <ArrowRight className="ml-2 h-5 w-5" />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-20 text-white bg-black/30 hover:bg-black/50 border-none h-12 w-12" />
+          <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-20 text-white bg-black/30 hover:bg-black/50 border-none h-12 w-12" />
+        </Carousel>
       </section>
 
       {/* Browse by Scent Profile Section */}
@@ -55,7 +112,7 @@ export default function HomePage() {
       {/* Product Categories Sections */}
       {productCategories.map((category) => {
         const products = getProductsByCategory(category.name, 3);
-        if (products.length === 0) return null; // Don't render empty categories
+        if (products.length === 0) return null; 
         return (
           <section key={category.name}>
             <h2 className="font-headline text-4xl font-semibold text-center mb-10">{category.name}</h2>
