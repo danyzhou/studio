@@ -35,4 +35,6 @@ export interface SiteSettings {
   contactPhone: string;
   shopAddress: string;
   currency: string;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
 }

@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { getSiteSettings, updateSiteSettings } from '@/lib/mock-data';
-import { ArrowLeft, Loader2, Save, Globe } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, Globe, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 
 const settingsSchema = z.object({
@@ -23,6 +23,8 @@ const settingsSchema = z.object({
   contactPhone: z.string().min(1, "请输入联系电话"),
   shopAddress: z.string().min(1, "请输入店铺地址"),
   currency: z.string().default("USD"),
+  whatsappNumber: z.string().optional(),
+  whatsappMessage: z.string().optional(),
 });
 
 type SettingsValues = z.infer<typeof settingsSchema>;
@@ -41,6 +43,8 @@ export default function AdminSettingsPage() {
       contactPhone: '',
       shopAddress: '',
       currency: 'USD',
+      whatsappNumber: '',
+      whatsappMessage: '',
     }
   });
 
@@ -117,8 +121,34 @@ export default function AdminSettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>联系与页脚信息</CardTitle>
-              <CardDescription>设置出现在全站页脚和联系页面的内容。</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-green-500" />
+                WhatsApp 客服设置
+              </CardTitle>
+              <CardDescription>配置悬浮在页面右下角的在线客服图标。</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField control={form.control} name="whatsappNumber" render={({field}) => (
+                <FormItem>
+                  <FormLabel>WhatsApp 电话号码</FormLabel>
+                  <FormControl><Input placeholder="例如: 34123456789 (含国家代码)" {...field} /></FormControl>
+                  <FormDescription>不要包含 "+" 或空格，仅填入纯数字。</FormDescription>
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="whatsappMessage" render={({field}) => (
+                <FormItem>
+                  <FormLabel>自动欢迎语</FormLabel>
+                  <FormControl><Input placeholder="例如: Hola! Quisiera más información..." {...field} /></FormControl>
+                  <FormDescription>顾客点击图标后，聊天框内会自动填写的首句文字。</FormDescription>
+                </FormItem>
+              )} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>常规联系信息</CardTitle>
+              <CardDescription>设置出现在全站页脚和联系页面的静态内容。</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

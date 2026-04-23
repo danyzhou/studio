@@ -1,6 +1,8 @@
+
 import type { ReactNode } from 'react';
 import Navbar from './navbar';
 import Footer from './footer';
+import WhatsappButton from './whatsapp-button';
 
 interface SiteLayoutProps {
   children: ReactNode;
@@ -14,6 +16,8 @@ const SiteLayout = ({ children }: SiteLayoutProps) => {
         {children}
       </main>
       <Footer />
+      {/* 全站客服图标 */}
+      <WhatsappButton />
     </div>
   );
 };

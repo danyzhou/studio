@@ -134,6 +134,8 @@ export const getSiteSettings = async (): Promise<SiteSettings> => {
     contactPhone: "+34 123 456 789",
     shopAddress: "Calle del Aroma 123, Madrid",
     currency: "USD",
+    whatsappNumber: "34123456789",
+    whatsappMessage: "Hola! Quisiera más información sobre sus perfumes.",
   };
 };
 
