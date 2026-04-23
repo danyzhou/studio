@@ -1,19 +1,29 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2 } from "lucide-react";
+import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2, Palette, Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { seedDatabase } from "@/lib/mock-data";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { useTheme } from "@/components/layout/theme-provider";
+import { cn } from "@/lib/utils";
+
+const themes = [
+  { id: 'default', name: '经典青 (Teal)', color: 'bg-[#2a6b6b]' },
+  { id: 'theme-rose', name: '浪漫玫 (Rose)', color: 'bg-[#cc3366]' },
+  { id: 'theme-amber', name: '活力橙 (Amber)', color: 'bg-[#cc7a00]' },
+  { id: 'theme-blue', name: '深邃蓝 (Blue)', color: 'bg-[#2563eb]' },
+  { id: 'theme-violet', name: '尊贵紫 (Violet)', color: 'bg-[#7c3aed]' },
+];
 
 export default function AdminDashboardPage() {
   const [isSeeding, setIsSeeding] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
 
   const handleSeedData = async () => {
     setIsSeeding(true);
@@ -65,6 +75,39 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
+      {/* Theme Settings Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Palette className="h-5 w-5 text-accent" />
+            网站主题管理
+          </CardTitle>
+          <CardDescription>选择您希望在网站上使用的品牌主色调。</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {themes.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTheme(t.id as any)}
+                className={cn(
+                  "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all hover:scale-105",
+                  theme === t.id ? "border-primary bg-primary/5" : "border-transparent bg-muted/30"
+                )}
+              >
+                <div className={cn("w-12 h-12 rounded-full shadow-inner", t.color)} />
+                <span className="text-sm font-medium">{t.name}</span>
+                {theme === t.id && (
+                  <div className="absolute top-2 right-2 bg-primary text-white p-0.5 rounded-full">
+                    <Check className="h-3 w-3" />
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -72,8 +115,8 @@ export default function AdminDashboardPage() {
             <Package className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">125</div>
-            <p className="text-xs text-muted-foreground">比上月增加5个</p>
+            <div className="text-2xl font-bold">15</div>
+            <p className="text-xs text-muted-foreground">数据库中活跃产品</p>
           </CardContent>
         </Card>
         <Card>
@@ -143,9 +186,9 @@ export default function AdminDashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>• 点击“初始化数据”可以将预设的香水产品（Ephemeral Bloom, Desert Whisper 等）一键导入您的数据库。</p>
-          <p>• 产品图片已使用 <b>shibel</b> 品牌专属的随机生成器。</p>
-          <p>• 所有在后台进行的“产品添加”和“信息修改”都将永久保存在您的 Firebase 项目中。</p>
+          <p>• <b>主题管理</b>：您可以随时更换网站的主色调，系统会自动更新导航栏、按钮、高亮文字等所有视觉元素。</p>
+          <p>• 点击“初始化数据”可以将预设的 15 款精美香水产品一键导入您的数据库。</p>
+          <p>• 所有更改都将实时同步到前台展示。 </p>
         </CardContent>
       </Card>
     </div>
