@@ -1,8 +1,9 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2, Palette, Check } from "lucide-react";
+import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2, Palette, Check, Globe } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { seedDatabase } from "@/lib/mock-data";
@@ -30,24 +31,13 @@ export default function AdminDashboardPage() {
     try {
       const success = await seedDatabase();
       if (success) {
-        toast({
-          title: "初始化成功",
-          description: "演示产品已成功添加到数据库。",
-        });
+        toast({ title: "初始化成功", description: "演示产品已成功添加到数据库。" });
         router.refresh();
       } else {
-        toast({
-          title: "无需操作",
-          description: "数据库中已存在数据。",
-          variant: "default",
-        });
+        toast({ title: "无需操作", description: "数据库中已存在数据。" });
       }
     } catch (error) {
-      toast({
-        title: "初始化失败",
-        description: "连接数据库时发生错误。",
-        variant: "destructive",
-      });
+      toast({ title: "初始化失败", description: "连接数据库时发生错误。", variant: "destructive" });
     } finally {
       setIsSeeding(false);
     }
@@ -58,9 +48,7 @@ export default function AdminDashboardPage() {
       <header className="flex justify-between items-center">
         <div>
           <h1 className="font-headline text-4xl font-bold">管理后台</h1>
-          <p className="text-lg text-muted-foreground">
-            欢迎回到 shibel 控制面板。
-          </p>
+          <p className="text-lg text-muted-foreground">欢迎回到 shibel 控制面板，在这里管理您的整个商店。</p>
         </div>
         <div className="flex gap-4">
            <Button variant="secondary" onClick={handleSeedData} disabled={isSeeding}>
@@ -75,14 +63,64 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      {/* Theme Settings Section */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Quick Links */}
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5 text-primary" />
+              商品管理
+            </CardTitle>
+            <CardDescription>添加新香水、调整价格和库存。</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button className="w-full" asChild>
+              <Link href="/admin/products">进入管理</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="h-5 w-5 text-primary" />
+              网站内容设置
+            </CardTitle>
+            <CardDescription>编辑首页文字、联系电话和地址。</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button variant="outline" className="w-full" disabled>
+              敬请期待 (CMS)
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Palette className="h-5 w-5 text-primary" />
+              品牌主题
+            </CardTitle>
+            <CardDescription>一键更换全站配色风格。</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2 justify-center">
+              {themes.slice(0, 3).map(t => (
+                <button key={t.id} onClick={() => setTheme(t.id as any)} className={cn("w-8 h-8 rounded-full border-2", t.color, theme === t.id ? "ring-2 ring-offset-2 ring-primary" : "")} />
+              ))}
+              <span className="text-xs text-muted-foreground self-center ml-2">更多颜色见下方...</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Palette className="h-5 w-5 text-accent" />
-            网站主题管理
+            所有可用主题颜色
           </CardTitle>
-          <CardDescription>选择您希望在网站上使用的品牌主色调。</CardDescription>
+          <CardDescription>点击下方颜色即刻改变全站视觉风格。</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -92,7 +130,7 @@ export default function AdminDashboardPage() {
                 onClick={() => setTheme(t.id as any)}
                 className={cn(
                   "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all hover:scale-105",
-                  theme === t.id ? "border-primary bg-primary/5" : "border-transparent bg-muted/30"
+                  theme === t.id ? "border-primary bg-primary/5 shadow-inner" : "border-transparent bg-muted/30"
                 )}
               >
                 <div className={cn("w-12 h-12 rounded-full shadow-inner", t.color)} />
@@ -111,86 +149,45 @@ export default function AdminDashboardPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">总产品数</CardTitle>
-            <Package className="h-5 w-5 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">活跃产品</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">15</div>
-            <p className="text-xs text-muted-foreground">数据库中活跃产品</p>
+            <p className="text-xs text-muted-foreground">已在前端展示</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">总订单数</CardTitle>
-            <ShoppingBag className="h-5 w-5 text-muted-foreground" />
+            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">842</div>
-            <p className="text-xs text-muted-foreground">比上月增加12%</p>
+            <p className="text-xs text-muted-foreground">来自模拟数据</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">注册用户数</CardTitle>
-            <Users className="h-5 w-5 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">注册用户</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">350</div>
-            <p className="text-xs text-muted-foreground">今日新增2名用户</p>
+            <p className="text-xs text-muted-foreground">今日新增 2 名</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">销售分析</CardTitle>
-            <BarChart className="h-5 w-5 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">预估月销售</CardTitle>
+            <BarChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">$15,231.89</div>
-            <p className="text-xs text-muted-foreground">查看详细报告</p>
+            <p className="text-xs text-green-600">↑ 12% 增长</p>
           </CardContent>
         </Card>
       </div>
-
-      <div className="space-y-4">
-        <h2 className="font-headline text-2xl font-semibold">快捷操作</h2>
-        <div className="flex flex-wrap gap-4">
-          <Button variant="outline" asChild>
-            <Link href="/admin/products">
-              <Package className="mr-2 h-4 w-4" /> 管理产品
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/admin/categories">
-             <Tag className="mr-2 h-4 w-4" /> 管理分类
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/admin/payments">
-             <CreditCard className="mr-2 h-4 w-4" /> 支付管理
-            </Link>
-          </Button>
-          <Button variant="outline" disabled>
-            <Settings className="mr-2 h-4 w-4" /> 网站设置
-          </Button>
-        </div>
-      </div>
-      
-      <Card className="bg-muted/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Database className="h-5 w-5" />
-            系统说明
-          </CardTitle>
-          <CardDescription>
-            当前系统已连接至 Firestore 数据库。
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>• <b>主题管理</b>：您可以随时更换网站的主色调，系统会自动更新导航栏、按钮、高亮文字等所有视觉元素。</p>
-          <p>• 点击“初始化数据”可以将预设的 15 款精美香水产品一键导入您的数据库。</p>
-          <p>• 所有更改都将实时同步到前台展示。 </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }
