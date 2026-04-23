@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2, Palette, Check, Globe } from "lucide-react";
+import { BarChart, Package, ShoppingBag, Users, LogOut, Settings, Tag, CreditCard, Database, Loader2, Palette, Check, Globe, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { seedDatabase } from "@/lib/mock-data";
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow">
+        <Card className="hover:shadow-md transition-shadow border-primary/20 bg-primary/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Globe className="h-5 w-5 text-primary" />
@@ -89,8 +89,8 @@ export default function AdminDashboardPage() {
             <CardDescription>编辑首页文字、联系电话和地址。</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" className="w-full" disabled>
-              敬请期待 (CMS)
+            <Button variant="default" className="w-full" asChild>
+              <Link href="/admin/settings">进入设置 (CMS)</Link>
             </Button>
           </CardContent>
         </Card>
@@ -106,7 +106,12 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="flex gap-2 justify-center">
               {themes.slice(0, 3).map(t => (
-                <button key={t.id} onClick={() => setTheme(t.id as any)} className={cn("w-8 h-8 rounded-full border-2", t.color, theme === t.id ? "ring-2 ring-offset-2 ring-primary" : "")} />
+                <button 
+                  key={t.id} 
+                  onClick={() => setTheme(t.id as any)} 
+                  className={cn("w-8 h-8 rounded-full border-2", t.color, theme === t.id ? "ring-2 ring-offset-2 ring-primary" : "")} 
+                  title={t.name}
+                />
               ))}
               <span className="text-xs text-muted-foreground self-center ml-2">更多颜色见下方...</span>
             </div>

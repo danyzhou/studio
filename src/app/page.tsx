@@ -1,9 +1,10 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ProductCard from "@/components/products/product-card";
-import { getAllProducts, getUniqueScentProfiles, productCategories, type Product } from "@/lib/mock-data";
+import { getAllProducts, getUniqueScentProfiles, productCategories, getSiteSettings, type Product } from "@/lib/mock-data";
 import Image from "next/image";
 import { ArrowRight, ShoppingBag, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -24,14 +25,19 @@ export default function HomePage() {
   
   const [products, setProducts] = useState<Product[]>([]);
   const [profiles, setProfiles] = useState<string[]>([]);
+  const [settings, setSettings] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
-      const allProducts = await getAllProducts();
-      const uniqueProfiles = await getUniqueScentProfiles();
+      const [allProducts, uniqueProfiles, siteSettings] = await Promise.all([
+        getAllProducts(),
+        getUniqueScentProfiles(),
+        getSiteSettings()
+      ]);
       setProducts(allProducts.filter(p => p.isActive).slice(0, 18));
       setProfiles(uniqueProfiles);
+      setSettings(siteSettings);
       setIsLoading(false);
     }
     fetchData();
@@ -39,17 +45,17 @@ export default function HomePage() {
 
   const heroSlides = [
     {
-      imageUrl: "https://picsum.photos/seed/shibel-hero1/1200/600",
-      imageHint: "elegant perfume display",
-      altText: t.hero.title1,
-      title: t.hero.title1,
-      description: t.hero.desc1,
+      imageUrl: "https://picsum.photos/seed/perfume-luxury-1/1200/600",
+      imageHint: "perfume bottle",
+      altText: settings?.heroTitle || t.hero.title1,
+      title: settings?.heroTitle || t.hero.title1,
+      description: settings?.heroSubtitle || t.hero.desc1,
       buttonText: t.hero.btn1,
       buttonLink: "/products",
     },
     {
-      imageUrl: "https://picsum.photos/seed/shibel-hero2/1200/600",
-      imageHint: "fragrance ingredients",
+      imageUrl: "https://picsum.photos/seed/perfume-luxury-2/1200/600",
+      imageHint: "scent ingredients",
       altText: t.hero.title2,
       title: t.hero.title2,
       description: t.hero.desc2,
@@ -57,34 +63,13 @@ export default function HomePage() {
       buttonLink: "/about",
     },
     {
-      imageUrl: "https://picsum.photos/seed/shibel-hero3/1200/600",
-      imageHint: "luxury scent bottle",
+      imageUrl: "https://picsum.photos/seed/perfume-luxury-3/1200/600",
+      imageHint: "fragrance shop",
       altText: t.hero.title3,
       title: t.hero.title3,
       description: t.hero.desc3,
       buttonText: t.hero.btn3,
       buttonLink: "/products?sort=newest",
-    },
-  ];
-
-  const inspirationImages = [
-    {
-      src: "https://picsum.photos/seed/shibel-insp1/800/600",
-      alt: "Inspiration 1",
-      hint: "perfume lifestyle",
-      caption: t.sections.artAroma,
-    },
-    {
-      src: "https://picsum.photos/seed/shibel-insp2/800/600",
-      alt: "Inspiration 2",
-      hint: "scent bottle",
-      caption: t.sections.scentProfile,
-    },
-    {
-      src: "https://picsum.photos/seed/shibel-insp3/800/600",
-      alt: "Inspiration 3",
-      hint: "fragrance notes",
-      caption: t.sections.artAroma,
     },
   ];
 
@@ -113,11 +98,11 @@ export default function HomePage() {
                   fill
                   style={{objectFit:"cover"}}
                   quality={85}
-                  className="opacity-50"
+                  className="opacity-60"
                   priority={index === 0}
                   data-ai-hint={slide.imageHint}
                 />
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-gradient-to-t from-black/70 via-black/20 to-transparent">
                   <div className="relative z-10 max-w-3xl">
                     <h1 className="font-headline text-6xl md:text-8xl font-bold text-white mb-6 leading-tight drop-shadow-lg">
                       {slide.title}
@@ -140,7 +125,7 @@ export default function HomePage() {
         </Carousel>
       </section>
 
-      {/* Main Collection Section */}
+      {/* Main Collection Section - 3x6 Grid */}
       <section className="container mx-auto px-4">
         <header className="text-center mb-16 space-y-4">
           <h2 className="font-headline text-5xl font-bold">{t.sections.collection}</h2>
@@ -159,7 +144,7 @@ export default function HomePage() {
         ) : (
           <div className="text-center py-20 bg-secondary/20 rounded-3xl border-2 border-dashed">
             <ShoppingBag className="w-16 h-16 mx-auto text-muted-foreground opacity-50 mb-4" />
-            <p className="text-xl text-muted-foreground">No products available yet.</p>
+            <p className="text-xl text-muted-foreground">No hay productos disponibles.</p>
           </div>
         )}
 
@@ -192,11 +177,15 @@ export default function HomePage() {
       <section>
         <h2 className="font-headline text-4xl font-semibold text-center mb-12">{t.sections.artAroma}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {inspirationImages.map((img, index) => (
+          {[
+            { src: "https://picsum.photos/seed/shibel-insp1/800/600", hint: "perfume lifestyle", label: "Elegancia" },
+            { src: "https://picsum.photos/seed/shibel-insp2/800/600", hint: "scent bottle", label: "Artesanía" },
+            { src: "https://picsum.photos/seed/shibel-insp3/800/600", hint: "fragrance notes", label: "Esencia" }
+          ].map((img, index) => (
             <div key={index} className="group relative overflow-hidden rounded-2xl shadow-xl aspect-[4/5] md:aspect-[3/4]">
               <Image
                 src={img.src}
-                alt={img.alt}
+                alt={img.label}
                 fill
                 style={{objectFit:"cover"}}
                 className="transition-transform duration-700 group-hover:scale-110"
@@ -204,36 +193,10 @@ export default function HomePage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
               <div className="absolute bottom-0 left-0 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                <h3 className="font-headline text-2xl md:text-3xl text-white font-bold mb-2">{img.caption}</h3>
+                <h3 className="font-headline text-2xl md:text-3xl text-white font-bold mb-2">{img.label}</h3>
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Mini Category Previews */}
-      <section className="pb-16">
-        <h2 className="font-headline text-4xl font-semibold text-center mb-16 underline decoration-accent decoration-4 underline-offset-8">{t.sections.featuredCats}</h2>
-        <div className="space-y-20">
-          {productCategories.map((category) => {
-            const categoryProducts = products
-              .filter(p => p.scentProfile.some(profile => category.profiles.includes(profile)))
-              .slice(0, 3);
-
-            if (categoryProducts.length === 0) return null;
-            return (
-              <div key={category.name} className="space-y-8">
-                <div className="flex items-center justify-between border-b border-primary/10 pb-4">
-                   <h3 className="font-headline text-3xl font-bold italic">{category.name}</h3>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {categoryProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>
