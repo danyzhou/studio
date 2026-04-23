@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -16,7 +15,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import Link from 'next/link';
-import { PlusCircle, Edit, ExternalLink, Trash2, Loader2, ArrowLeft, RefreshCcw } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Loader2, ArrowLeft, RefreshCcw, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -82,16 +81,16 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex justify-between items-center">
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="font-headline text-4xl font-bold">商品库存管理</h1>
-          <p className="text-lg text-muted-foreground">在这里您可以调整价格、修改库存或批量上下架商品。</p>
+          <h1 className="font-headline text-4xl font-bold">商品库存中心</h1>
+          <p className="text-lg text-muted-foreground">直接管理价格、修改库存或批量控制商品可见性。</p>
         </div>
         <div className="flex gap-4">
-          <Button variant="outline" onClick={fetchProducts}>
-            <RefreshCcw className="mr-2 h-4 w-4" /> 刷新数据
+          <Button variant="outline" onClick={fetchProducts} className="rounded-xl border-dashed">
+            <RefreshCcw className="mr-2 h-4 w-4" /> 刷新
           </Button>
-          <Button asChild>
+          <Button asChild className="rounded-xl shadow-lg shadow-primary/20">
             <Link href="/admin/products/add">
               <PlusCircle className="mr-2 h-5 w-5" /> 发布新香水
             </Link>
@@ -99,77 +98,107 @@ export default function AdminProductsPage() {
         </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>全部商品 ({products.length})</CardTitle>
-          <CardDescription>直接在表格中修改库存，点击编辑进入详情修改。</CardDescription>
+      <Card className="border-none shadow-xl">
+        <CardHeader className="border-b bg-muted/20">
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle>库存明细 ({products.length} 款商品)</CardTitle>
+              <CardDescription>提示：库存少于 10 件的商品会显示黄色警告标识。</CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {isLoading ? (
-            <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+            <div className="flex flex-col items-center justify-center py-32 space-y-4">
+               <Loader2 className="h-10 w-10 animate-spin text-primary" />
+               <p className="text-sm text-muted-foreground animate-pulse">正在同步数据库...</p>
+            </div>
           ) : (
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/30">
                 <TableRow>
-                  <TableHead>商品名称</TableHead>
-                  <TableHead>品牌</TableHead>
-                  <TableHead className="text-right">价格</TableHead>
-                  <TableHead className="text-center w-32">库存数量</TableHead>
-                  <TableHead className="text-center">状态</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
+                  <TableHead className="font-bold">商品/品牌</TableHead>
+                  <TableHead className="text-right font-bold">价格 ($)</TableHead>
+                  <TableHead className="text-center w-32 font-bold">实时库存</TableHead>
+                  <TableHead className="text-center font-bold">当前状态</TableHead>
+                  <TableHead className="text-right font-bold px-6">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {products.map((product) => (
-                  <TableRow key={product.id}>
-                    <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{product.brand}</TableCell>
-                    <TableCell className="text-right font-bold text-accent">${product.price.toFixed(2)}</TableCell>
-                    <TableCell className="text-center">
-                       <Input 
-                          type="number"
-                          defaultValue={product.stock}
-                          onBlur={(e) => handleStockChange(product.id, e.target.value)}
-                          className="w-20 mx-auto text-center"
-                          min="0"
-                       />
+                  <TableRow key={product.id} className="hover:bg-muted/10 transition-colors">
+                    <TableCell>
+                      <div className="font-bold text-lg">{product.name}</div>
+                      <div className="text-xs text-muted-foreground uppercase tracking-widest">{product.brand}</div>
                     </TableCell>
-                    <TableCell className="text-center">
-                      <div className="flex items-center justify-center gap-2">
+                    <TableCell className="text-right">
+                      <span className="font-mono font-bold text-accent">${product.price.toFixed(2)}</span>
+                    </TableCell>
+                    <TableCell>
+                       <div className="flex items-center justify-center gap-2">
+                          <Input 
+                            type="number"
+                            defaultValue={product.stock}
+                            onBlur={(e) => handleStockChange(product.id, e.target.value)}
+                            className={cn(
+                              "w-20 text-center font-bold",
+                              product.stock < 10 ? "border-amber-500 bg-amber-50" : ""
+                            )}
+                            min="0"
+                          />
+                          {product.stock < 10 && <AlertTriangle className="h-4 w-4 text-amber-600 animate-bounce" title="库存紧张" />}
+                       </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-3">
                         <Switch checked={product.isActive} onCheckedChange={() => handleToggleActive(product.id, product.isActive)} />
-                        <Badge variant={product.isActive ? "default" : "secondary"}>{product.isActive ? "上架中" : "已下架"}</Badge>
+                        <Badge className="min-w-16 flex justify-center" variant={product.isActive ? "default" : "secondary"}>
+                          {product.isActive ? "上架中" : "已下架"}
+                        </Badge>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right space-x-2">
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/products/edit/${product.id}`}><Edit className="h-4 w-4" /></Link>
+                    <TableCell className="text-right px-6 space-x-2">
+                      <Button variant="ghost" size="sm" className="hover:text-primary hover:bg-primary/5" asChild title="编辑详情">
+                        <Link href={`/admin/products/edit/${product.id}`}><Edit className="h-5 w-5" /></Link>
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="destructive" size="sm"><Trash2 className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="sm" className="hover:text-destructive hover:bg-destructive/5" title="永久删除">
+                            <Trash2 className="h-5 w-5" />
+                          </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent>
+                        <AlertDialogContent className="rounded-2xl">
                           <AlertDialogHeader>
-                            <AlertDialogTitle>确定要删除吗？</AlertDialogTitle>
-                            <AlertDialogDescription>此操作无法撤销，"{product.name}" 的所有数据将从数据库中移除。</AlertDialogDescription>
+                            <AlertDialogTitle>确认永久删除？</AlertDialogTitle>
+                            <AlertDialogDescription className="text-base">
+                              您即将删除 <span className="font-bold text-foreground">"{product.name}"</span>。此操作将从云端数据库彻底移除该商品的所有信息，且无法撤销。
+                            </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>取消</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(product.id)}>确认删除</AlertDialogAction>
+                            <AlertDialogCancel className="rounded-xl">取消</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(product.id)} className="bg-destructive hover:bg-destructive/90 rounded-xl">确认删除</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
                     </TableCell>
                   </TableRow>
                 ))}
+                {products.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-20 text-muted-foreground italic">
+                      暂无商品数据，请点击右上角发布您的第一款香水。
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           )}
         </CardContent>
       </Card>
+      
       <div className="flex justify-start">
-        <Button variant="ghost" asChild>
-          <Link href="/admin/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> 返回仪表盘</Link>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" asChild>
+          <Link href="/admin/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> 返回控制面板主页</Link>
         </Button>
       </div>
     </div>
