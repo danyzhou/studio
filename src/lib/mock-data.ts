@@ -218,6 +218,166 @@ const initialProductsData: Omit<Product, 'id'>[] = [
     stock: 25,
     isActive: true,
     reviews: []
+  },
+  {
+    name: 'Velvet Rose',
+    brand: 'shibel Signature',
+    description: 'A deep, romantic interpretation of the classic rose.',
+    longDescription: 'Velvet Rose is a sophisticated fragrance that combines the timeless elegance of Damask Rose with dark, earthy undertones of patchouli and vanilla.',
+    price: 89.00,
+    imageUrl: images.p6,
+    imageHint: 'red rose perfume',
+    scentProfile: ['Floral', 'Rose'],
+    topNotes: ['Pink Pepper', 'Raspberry'],
+    heartNotes: ['Damask Rose', 'Peony'],
+    baseNotes: ['Vanilla', 'Patchouli'],
+    stock: 12,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Silver Birch',
+    brand: 'shibel Artisan',
+    description: 'Crisp, clean, and energizing like a walk through a birch forest.',
+    longDescription: 'Inspired by the high-altitude forests of the North, Silver Birch offers a refreshing blend of citrus and cool woody notes.',
+    price: 92.50,
+    imageUrl: images.p7,
+    imageHint: 'forest perfume bottle',
+    scentProfile: ['Woody', 'Fresh'],
+    topNotes: ['Grapefruit', 'Lemon'],
+    heartNotes: ['White Birch', 'Sage'],
+    baseNotes: ['Oakmoss', 'Cedar'],
+    stock: 18,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Citrus Grove',
+    brand: 'shibel Zesty',
+    description: 'Sun-ripened citrus fruits blended with aromatic herbs.',
+    longDescription: 'Citrus Grove captures the essence of a Mediterranean orchard in mid-summer. Bright lemon and orange notes are balanced by basil and thyme.',
+    price: 65.00,
+    imageUrl: images.p8,
+    imageHint: 'citrus perfume',
+    scentProfile: ['Citrus', 'Fresh'],
+    topNotes: ['Lemon', 'Mandarin'],
+    heartNotes: ['Basil', 'Jasmine'],
+    baseNotes: ['Vetiver'],
+    stock: 30,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Midnight Jasmine',
+    brand: 'shibel Night',
+    description: 'Intense floral sweetness that blooms under the stars.',
+    longDescription: 'Midnight Jasmine is an seductive fragrance that centers around the nocturnal blooming jasmine, enriched with spicy notes of clove and a warm sandalwood base.',
+    price: 98.00,
+    imageUrl: images.p9,
+    imageHint: 'jasmine perfume',
+    scentProfile: ['Floral'],
+    topNotes: ['Neroli', 'Bergamot'],
+    heartNotes: ['Jasmine Sambac', 'Clove'],
+    baseNotes: ['Sandalwood', 'Vanilla'],
+    stock: 8,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Amber Ember',
+    brand: 'shibel Oriental',
+    description: 'A cozy and warm scent with glowing resinous notes.',
+    longDescription: 'Amber Ember evokes the warmth of a crackling fireplace. Its heart of labdanum and benzoin provides a deep, resinous sweetness that lingers on the skin.',
+    price: 110.00,
+    imageUrl: images.p10,
+    imageHint: 'amber perfume bottle',
+    scentProfile: ['Oriental', 'Warm'],
+    topNotes: ['Cinnamon', 'Honey'],
+    heartNotes: ['Labdanum', 'Benzoin'],
+    baseNotes: ['Amber', 'Tonka Bean'],
+    stock: 14,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Rainwater',
+    brand: 'shibel Nature',
+    description: 'The clean, fresh scent of a spring shower.',
+    longDescription: 'Rainwater is a minimalist fragrance that mimics the smell of petrichor and fresh rain on green leaves.',
+    price: 72.00,
+    imageUrl: images.p11,
+    imageHint: 'rain perfume',
+    scentProfile: ['Aquatic', 'Fresh', 'Green'],
+    topNotes: ['Ozonic Notes', 'Green Apple'],
+    heartNotes: ['Water Lily', 'Violet Leaf'],
+    baseNotes: ['Clean Musk'],
+    stock: 22,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Cedar Peak',
+    brand: 'shibel Summit',
+    description: 'Majestic cedarwood with a breath of mountain air.',
+    longDescription: 'Cedar Peak brings the rugged beauty of high mountains to life. Strong cedarwood is accented by cooling juniper and spicy black pepper.',
+    price: 105.00,
+    imageUrl: images.p12,
+    imageHint: 'mountain perfume',
+    scentProfile: ['Woody', 'Spicy'],
+    topNotes: ['Juniper Berry', 'Black Pepper'],
+    heartNotes: ['Atlas Cedarwood', 'Fir Balsam'],
+    baseNotes: ['Vetiver', 'Suede'],
+    stock: 10,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Lavender Fields',
+    brand: 'shibel Provence',
+    description: 'Relaxing and timeless aromatic lavender.',
+    longDescription: 'Transport yourself to the rolling hills of Provence. Lavender Fields is a pure, aromatic blend of high-quality lavender and calming clary sage.',
+    price: 68.00,
+    imageUrl: images.p13,
+    imageHint: 'lavender perfume',
+    scentProfile: ['Fresh', 'Aromatic'],
+    topNotes: ['French Lavender', 'Bergamot'],
+    heartNotes: ['Clary Sage', 'Geranium'],
+    baseNotes: ['Coumarin', 'White Musk'],
+    stock: 25,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Spiced Vanilla',
+    brand: 'shibel Gourmand',
+    description: 'A sophisticated take on vanilla with exotic spices.',
+    longDescription: 'Spiced Vanilla is not your average sweet scent. It pairs rich Madagascar vanilla with smoky tobacco leaves and warm spices for a complex, mature profile.',
+    price: 125.00,
+    imageUrl: images.p14,
+    imageHint: 'vanilla perfume bottle',
+    scentProfile: ['Oriental', 'Warm', 'Spicy'],
+    topNotes: ['Tobacco Leaf', 'Spicy Notes'],
+    heartNotes: ['Vanilla', 'Cacao'],
+    baseNotes: ['Dried Fruits', 'Woody Notes'],
+    stock: 15,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Peppermint Breeze',
+    brand: 'shibel Zesty',
+    description: 'Ultra-fresh and cooling peppermint and spearmint.',
+    longDescription: 'Peppermint Breeze provides an instant burst of energy and coolness. Perfect for hot summer days or after a workout.',
+    price: 58.00,
+    imageUrl: images.p15,
+    imageHint: 'mint perfume',
+    scentProfile: ['Fresh', 'Green'],
+    topNotes: ['Peppermint', 'Spearmint'],
+    heartNotes: ['Eucalyptus', 'Green Tea'],
+    baseNotes: ['Cedarwood'],
+    stock: 20,
+    isActive: true,
+    reviews: []
   }
 ];
 
@@ -226,6 +386,7 @@ export const seedDatabase = async (): Promise<boolean> => {
     const productsCollection = collection(db, PRODUCTS_COLLECTION);
     const currentDocs = await getDocs(query(productsCollection, firestoreLimit(1)));
     
+    // Check if data already exists to avoid duplication
     if (!currentDocs.empty) {
       return false;
     }
@@ -255,7 +416,7 @@ export const getUniqueScentProfiles = async (): Promise<string[]> => {
 
 export const productCategories = [
   { name: "Floral Bouquets", profiles: ["Floral", "Rose"] },
-  { name: "Fresh & Zesty", profiles: ["Fresh", "Citrus", "Green", "Aquatic", "Zen"] },
+  { name: "Fresh & Zesty", profiles: ["Fresh", "Citrus", "Green", "Aquatic", "Zen", "Aromatic"] },
   { name: "Warm & Spicy Woods", profiles: ["Woody", "Spicy", "Amber", "Warm"] },
   { name: "Mysterious Orientals", profiles: ["Oriental"] },
 ];
