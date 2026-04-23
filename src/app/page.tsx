@@ -17,7 +17,7 @@ import { unstable_noStore as noStore } from 'next/cache';
 
 const heroSlides = [
   {
-    imageUrl: "https://placehold.co/1200x600.png",
+    imageUrl: "https://picsum.photos/seed/shibel-hero1/1200/600",
     imageHint: "elegant perfume display",
     altText: "Elegant display of shibel perfumes",
     title: "shibel",
@@ -26,7 +26,7 @@ const heroSlides = [
     buttonLink: "/products",
   },
   {
-    imageUrl: "https://placehold.co/1200x600.png",
+    imageUrl: "https://picsum.photos/seed/shibel-hero2/1200/600",
     imageHint: "fragrance ingredients",
     altText: "Natural ingredients used in perfumes",
     title: "Pure Ingredients, Pure Luxury",
@@ -35,7 +35,7 @@ const heroSlides = [
     buttonLink: "/about",
   },
   {
-    imageUrl: "https://placehold.co/1200x600.png",
+    imageUrl: "https://picsum.photos/seed/shibel-hero3/1200/600",
     imageHint: "luxury scent bottle",
     altText: "A luxurious perfume bottle",
     title: "New Arrivals",
@@ -47,19 +47,19 @@ const heroSlides = [
 
 const inspirationImages = [
   {
-    src: "https://placehold.co/800x600.png",
+    src: "https://picsum.photos/seed/shibel-insp1/800/600",
     alt: "Perfume lifestyle image 1",
     hint: "perfume lifestyle",
     caption: "Elegance in Every Drop",
   },
   {
-    src: "https://placehold.co/800x600.png",
+    src: "https://picsum.photos/seed/shibel-insp2/800/600",
     alt: "Perfume lifestyle image 2",
     hint: "scent bottle",
     caption: "Crafted for You",
   },
   {
-    src: "https://placehold.co/800x600.png",
+    src: "https://picsum.photos/seed/shibel-insp3/800/600",
     alt: "Perfume lifestyle image 3",
     hint: "fragrance notes",
     caption: "A Symphony of Scents",
@@ -67,8 +67,8 @@ const inspirationImages = [
 ];
 
 export default async function HomePage() {
-  noStore(); // Opt out of caching for this page as product data is dynamic
-  const uniqueScentProfiles = await getUniqueScentProfiles(); // Now async
+  noStore(); 
+  const uniqueScentProfiles = await getUniqueScentProfiles(); 
 
   return (
     <div className="space-y-16">
@@ -135,7 +135,7 @@ export default async function HomePage() {
         <h2 className="font-headline text-4xl font-semibold text-center mb-10">Featured Inspiration</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {inspirationImages.map((img, index) => (
-            <div key={index} className="group relative overflow-hidden rounded-lg shadow-lg aspect-w-4 aspect-h-3">
+            <div key={index} className="group relative overflow-hidden rounded-lg shadow-lg aspect-w-4 aspect-h-3 h-[400px]">
               <Image
                 src={img.src}
                 alt={img.alt}
@@ -156,9 +156,8 @@ export default async function HomePage() {
       <Separator className="my-12" />
 
       {/* Product Categories Sections */}
-      {/* We need to iterate and await data for each category */}
       {await Promise.all(productCategories.map(async (category) => {
-        const products = await getProductsByCategory(category.name, 3); // Now async
+        const products = await getProductsByCategory(category.name, 3);
         if (products.length === 0) return null;
         return (
           <section key={category.name}>

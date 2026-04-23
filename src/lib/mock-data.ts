@@ -227,7 +227,6 @@ export const seedDatabase = async (): Promise<boolean> => {
     const currentDocs = await getDocs(query(productsCollection, firestoreLimit(1)));
     
     if (!currentDocs.empty) {
-      console.log("Database already has data. Skipping seed.");
       return false;
     }
 
@@ -237,7 +236,6 @@ export const seedDatabase = async (): Promise<boolean> => {
         createdAt: new Date().toISOString()
       });
     }
-    console.log("Database seeded successfully.");
     return true;
   } catch (error) {
     console.error("Error seeding database:", error);
