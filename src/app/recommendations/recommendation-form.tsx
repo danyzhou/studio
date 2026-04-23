@@ -13,7 +13,7 @@ import { Loader2, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const recommendationSchema = z.object({
-  preferences: z.string().min(10, { message: 'Please describe your preferences in a bit more detail (at least 10 characters).' }),
+  preferences: z.string().min(10, { message: 'Por favor, describe tus preferencias con un poco más de detalle (al menos 10 caracteres).' }),
   purchaseHistory: z.string().optional(),
 });
 
@@ -39,14 +39,14 @@ export default function RecommendationForm() {
       const result = await recommendPerfume(data as RecommendPerfumeInput);
       setRecommendationResult(result);
       toast({
-        title: "Recommendations Ready!",
-        description: "We've found some scents you might love.",
+        title: "¡Recomendaciones Listas!",
+        description: "Hemos encontrado algunos aromas que te encantarán.",
       });
     } catch (error) {
       console.error('Error getting recommendations:', error);
       toast({
         title: "Error",
-        description: "Sorry, we couldn't generate recommendations at this time. Please try again.",
+        description: "Lo sentimos, no pudimos generar recomendaciones en este momento. Inténtalo de nuevo.",
         variant: "destructive",
       });
     } finally {
@@ -61,10 +61,10 @@ export default function RecommendationForm() {
           <CardHeader>
             <CardTitle className="font-headline text-2xl flex items-center">
               <Wand2 className="mr-2 h-6 w-6 text-accent" />
-              Personalized Scent Finder
+              Buscador de Aromas Personalizado
             </CardTitle>
             <CardDescription>
-              Tell us about your taste, and we&apos;ll suggest some fragrances.
+              Cuéntanos sobre tus gustos y te sugeriremos algunas fragancias.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -73,10 +73,10 @@ export default function RecommendationForm() {
               name="preferences"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Your Scent Preferences</FormLabel>
+                  <FormLabel className="font-semibold">Tus Preferencias de Aroma</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., I like fresh, citrusy scents, not too sweet. Something for daytime wear..."
+                      placeholder="ej., Me gustan los aromas frescos y cítricos, no demasiado dulces. Algo para usar durante el día..."
                       rows={4}
                       {...field}
                     />
@@ -90,10 +90,10 @@ export default function RecommendationForm() {
               name="purchaseHistory"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Perfumes You&apos;ve Liked (Optional)</FormLabel>
+                  <FormLabel className="font-semibold">Perfumes que te han gustado (Opcional)</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., Chanel No. 5, Dior Sauvage..."
+                      placeholder="ej., Chanel No. 5, Dior Sauvage..."
                       rows={3}
                       {...field}
                     />
@@ -108,10 +108,10 @@ export default function RecommendationForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Getting Recommendations...
+                  Obteniendo Recomendaciones...
                 </>
               ) : (
-                'Get My Recommendations'
+                'Obtener mis Recomendaciones'
               )}
             </Button>
           </CardFooter>
@@ -120,7 +120,7 @@ export default function RecommendationForm() {
 
       {recommendationResult && (
         <section className="p-6 border-t">
-          <h3 className="font-headline text-xl mb-4">Our Suggestions For You:</h3>
+          <h3 className="font-headline text-xl mb-4">Nuestras sugerencias para ti:</h3>
           <div className="prose prose-sm max-w-none bg-secondary p-4 rounded-md">
             {recommendationResult.recommendations.split('\n').map((line, index) => (
               <p key={index}>{line}</p>

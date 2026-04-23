@@ -27,7 +27,7 @@ interface NavItem {
 const navLabels = {
   home: { en: 'Home', es: 'Inicio', zh: '首页', fr: 'Accueil', de: 'Startseite' },
   products: { en: 'Products', es: 'Productos', zh: '产品', fr: 'Produits', de: 'Produkte' },
-  recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlungen' },
+  recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlaciones' },
   contact: { en: 'Contact', es: 'Contacto', zh: '联系我们', fr: 'Contact', de: 'Kontakt' },
 };
 
@@ -58,7 +58,7 @@ const Navbar = () => {
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguages>('en');
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguages>('es'); // Predeterminado a Español
   const { totalItems } = useCart();
   const router = useRouter();
 
@@ -159,11 +159,10 @@ const Navbar = () => {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
                   <Menu className="h-6 w-6" />
-                  <span className="sr-only">Open menu</span>
+                  <span className="sr-only">Abrir menú</span>
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] bg-primary text-primary-foreground p-6">
-                {/* ... existing mobile sheet content ... */}
                 <div className="flex justify-between items-center mb-8">
                     <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <SprayCan className="h-7 w-7 text-accent" />
@@ -174,7 +173,7 @@ const Navbar = () => {
                     <SheetClose asChild>
                          <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
                             <X className="h-6 w-6" />
-                            <span className="sr-only">Close menu</span>
+                            <span className="sr-only">Cerrar menú</span>
                         </Button>
                     </SheetClose>
                 </div>

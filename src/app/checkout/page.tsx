@@ -20,7 +20,6 @@ export default function CheckoutPage() {
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // 模拟订单处理
     setTimeout(() => {
       setIsLoading(false);
       setIsOrdered(true);
@@ -34,16 +33,16 @@ export default function CheckoutPage() {
         <div className="p-8 bg-primary/10 rounded-full animate-bounce">
           <CheckCircle2 className="w-20 h-16 text-primary" />
         </div>
-        <h1 className="font-headline text-5xl font-bold">Thank You!</h1>
+        <h1 className="font-headline text-5xl font-bold">¡Gracias!</h1>
         <p className="text-xl text-muted-foreground max-w-md">
-          Your order has been placed successfully. A confirmation email has been sent to your inbox.
+          Tu pedido ha sido procesado con éxito. Se ha enviado un correo de confirmación a tu bandeja de entrada.
         </p>
         <div className="pt-6 flex gap-4">
           <Button asChild variant="outline">
-            <Link href="/">Back to Home</Link>
+            <Link href="/">Volver al Inicio</Link>
           </Button>
           <Button asChild className="bg-accent">
-            <Link href="/products">Keep Shopping</Link>
+            <Link href="/products">Seguir Comprando</Link>
           </Button>
         </div>
       </div>
@@ -57,7 +56,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-headline text-5xl font-bold">Checkout</h1>
+      <h1 className="font-headline text-5xl font-bold">Finalizar Compra</h1>
       
       <form onSubmit={handlePlaceOrder} className="grid lg:grid-cols-3 gap-10 items-start">
         <div className="lg:col-span-2 space-y-8">
@@ -65,32 +64,32 @@ export default function CheckoutPage() {
           <Card className="border-none shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Truck className="h-5 w-5 text-accent" /> Shipping Information
+                <Truck className="h-5 w-5 text-accent" /> Información de Envío
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name</Label>
-                  <Input id="firstName" placeholder="Jane" required />
+                  <Label htmlFor="firstName">Nombre</Label>
+                  <Input id="firstName" placeholder="Juana" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name</Label>
-                  <Input id="lastName" placeholder="Doe" required />
+                  <Label htmlFor="lastName">Apellido</Label>
+                  <Input id="lastName" placeholder="Pérez" required />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="address">Address</Label>
-                <Input id="address" placeholder="123 Scent Lane" required />
+                <Label htmlFor="address">Dirección</Label>
+                <Input id="address" placeholder="Calle del Aroma 123" required />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="city">City</Label>
-                  <Input id="city" placeholder="Paris" required />
+                  <Label htmlFor="city">Ciudad</Label>
+                  <Input id="city" placeholder="Madrid" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="zip">ZIP Code</Label>
-                  <Input id="zip" placeholder="75001" required />
+                  <Label htmlFor="zip">Código Postal</Label>
+                  <Input id="zip" placeholder="28001" required />
                 </div>
               </div>
             </CardContent>
@@ -100,16 +99,16 @@ export default function CheckoutPage() {
           <Card className="border-none shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-accent" /> Payment Method
+                <CreditCard className="h-5 w-5 text-accent" /> Método de Pago
               </CardTitle>
-              <CardDescription>All transactions are secure and encrypted.</CardDescription>
+              <CardDescription>Todas las transacciones son seguras y encriptadas.</CardDescription>
             </CardHeader>
             <CardContent>
               <RadioGroup defaultValue="credit-card" className="space-y-4">
                 <div className="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-secondary/50">
                   <RadioGroupItem value="credit-card" id="cc" />
                   <Label htmlFor="cc" className="flex-grow cursor-pointer flex justify-between items-center">
-                    <span>Credit / Debit Card</span>
+                    <span>Tarjeta de Crédito / Débito</span>
                     <div className="flex gap-1 opacity-60">
                       <div className="w-8 h-5 bg-blue-800 rounded text-[8px] text-white flex items-center justify-center font-bold">VISA</div>
                       <div className="w-8 h-5 bg-orange-600 rounded text-[8px] text-white flex items-center justify-center font-bold">MC</div>
@@ -124,13 +123,13 @@ export default function CheckoutPage() {
 
               <div className="mt-6 space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cn">Card Number</Label>
+                  <Label htmlFor="cn">Número de Tarjeta</Label>
                   <Input id="cn" placeholder="•••• •••• •••• ••••" required />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="exp">Expiry Date</Label>
-                    <Input id="exp" placeholder="MM/YY" required />
+                    <Label htmlFor="exp">Fecha de Vencimiento</Label>
+                    <Input id="exp" placeholder="MM/AA" required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="cvv">CVV</Label>
@@ -146,7 +145,7 @@ export default function CheckoutPage() {
         <div className="space-y-6">
           <Card className="shadow-xl bg-primary text-primary-foreground border-none">
             <CardHeader>
-              <CardTitle className="font-headline text-2xl">Final Total</CardTitle>
+              <CardTitle className="font-headline text-2xl">Total Final</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between opacity-80">
@@ -154,8 +153,8 @@ export default function CheckoutPage() {
                 <span>${totalPrice.toFixed(2)}</span>
               </div>
               <div className="flex justify-between opacity-80">
-                <span>Shipping</span>
-                <span>Free</span>
+                <span>Envío</span>
+                <span>Gratis</span>
               </div>
               <Separator className="bg-white/20" />
               <div className="flex justify-between text-2xl font-bold">
@@ -167,10 +166,10 @@ export default function CheckoutPage() {
               <Button type="submit" disabled={isLoading} className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90" size="lg">
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Procesando...
                   </>
                 ) : (
-                  'Complete Purchase'
+                  'Completar Compra'
                 )}
               </Button>
             </CardFooter>
@@ -178,7 +177,7 @@ export default function CheckoutPage() {
           
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Secure checkout powered by shibel.
+            Compra segura impulsada por shibel.
           </div>
         </div>
       </form>

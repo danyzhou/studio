@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { Product } from '@/types';
@@ -65,7 +64,6 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
       const decodedCategoryName = decodeURIComponent(initialCategoryQuery);
       const category = productCategories.find(cat => cat.name === decodedCategoryName);
       if (category) {
-        // Add category profiles, ensuring no duplicates and all are valid
         const validCategoryProfiles = category.profiles.filter(p => allScentProfiles.includes(p));
         profilesToSet = [...new Set([...profilesToSet, ...validCategoryProfiles])];
       }
@@ -74,10 +72,9 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     if (profilesToSet.length > 0) {
         setSelectedScentProfiles(prev => {
             const newProfiles = [...new Set([...prev, ...profilesToSet])];
-            return newProfiles.filter(p => allScentProfiles.includes(p)); // Final check
+            return newProfiles.filter(p => allScentProfiles.includes(p));
         });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, allScentProfiles]);
 
   const filteredProducts = useMemo(() => {
@@ -125,15 +122,15 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
     <div className="flex flex-col lg:flex-row gap-8">
       {/* Filters Sidebar */}
       <aside className="lg:w-1/4 space-y-6 p-6 bg-card rounded-lg shadow-lg">
-        <h3 className="font-headline text-2xl flex items-center"><Filter className="mr-2 h-6 w-6 text-accent"/>Filters</h3>
+        <h3 className="font-headline text-2xl flex items-center"><Filter className="mr-2 h-6 w-6 text-accent"/>Filtros</h3>
         
         <div>
-          <Label htmlFor="search" className="font-semibold">Search</Label>
+          <Label htmlFor="search" className="font-semibold">Buscar</Label>
           <div className="relative mt-1">
             <Input
               id="search"
               type="text"
-              placeholder="Search by name or brand..."
+              placeholder="Nombre o marca..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
@@ -143,13 +140,13 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
         </div>
 
         <div>
-          <Label htmlFor="brand" className="font-semibold">Brand</Label>
+          <Label htmlFor="brand" className="font-semibold">Marca</Label>
           <Select value={selectedBrand} onValueChange={setSelectedBrand}>
             <SelectTrigger id="brand" className="mt-1">
-              <SelectValue placeholder="Select brand" />
+              <SelectValue placeholder="Seleccionar marca" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Brands</SelectItem>
+              <SelectItem value="all">Todas las marcas</SelectItem>
               {brands.map(brand => (
                 <SelectItem key={brand} value={brand}>{brand}</SelectItem>
               ))}
@@ -158,7 +155,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
         </div>
 
         <div>
-          <Label className="font-semibold">Scent Profile</Label>
+          <Label className="font-semibold">Perfil de aroma</Label>
           <div className="mt-2 space-y-2 max-h-60 overflow-y-auto">
             {allScentProfiles.map(profile => (
               <div key={profile} className="flex items-center space-x-2">
@@ -174,7 +171,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
         </div>
         
         <div>
-            <Label htmlFor="price-range" className="font-semibold">Price Range</Label>
+            <Label htmlFor="price-range" className="font-semibold">Rango de precio</Label>
             <Slider
                 id="price-range"
                 min={0}
@@ -191,7 +188,7 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
         </div>
 
         <Button onClick={resetFilters} variant="outline" className="w-full">
-          <XIcon className="mr-2 h-4 w-4" /> Reset Filters
+          <XIcon className="mr-2 h-4 w-4" /> Limpiar Filtros
         </Button>
       </aside>
 
@@ -205,8 +202,8 @@ export default function ProductListClient({ initialProducts, brands, scentProfil
           </div>
         ) : (
           <div className="text-center py-12">
-            <p className="text-xl text-muted-foreground">No products match your current filters.</p>
-            <Button onClick={resetFilters} variant="link" className="mt-4">Clear all filters</Button>
+            <p className="text-xl text-muted-foreground">No hay productos que coincidan con los filtros.</p>
+            <Button onClick={resetFilters} variant="link" className="mt-4">Limpiar todos los filtros</Button>
           </div>
         )}
       </main>

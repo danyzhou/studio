@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import type { Product } from '@/types';
-import { getAllProducts, updateProductStock, toggleProductActive, deleteProduct } from '@/lib/mock-data'; // Assuming deleteProduct is added
+import { getAllProducts, updateProductStock, toggleProductActive, deleteProduct } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -17,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import { PlusCircle, Edit, ExternalLink, AlertCircle, Trash2, Loader2 } from 'lucide-react';
+import { PlusCircle, Edit, ExternalLink, AlertCircle, Trash2, Loader2, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from '@/hooks/use-toast';
@@ -33,7 +32,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Input } from '@/components/ui/input';
-
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -92,7 +90,7 @@ export default function AdminProductsPage() {
         description: "请输入有效的非负库存数量。",
         variant: "destructive",
       });
-       fetchProducts(); // Revert to original stock from DB if input is bad
+       fetchProducts(); 
        return;
      }
     
@@ -102,7 +100,6 @@ export default function AdminProductsPage() {
 
     const updatedProduct = await updateProductStock(productId, newStock);
      if (updatedProduct) {
-      // fetchProducts(); // Re-fetch to ensure data consistency or rely on optimistic update
       toast({
         title: "库存已更新",
         description: `产品 "${updatedProduct.name || currentName}" 的库存已更新为 ${updatedProduct.stock}。`,
@@ -125,7 +122,7 @@ export default function AdminProductsPage() {
         title: "产品已删除",
         description: "产品已成功从数据库中删除。",
       });
-      fetchProducts(); // Refresh list
+      fetchProducts(); 
     } else {
       toast({
         title: "删除失败",
@@ -136,7 +133,6 @@ export default function AdminProductsPage() {
     setIsDeleting(false);
   };
 
-
   return (
     <div className="space-y-8">
       <header className="flex justify-between items-center">
@@ -146,18 +142,25 @@ export default function AdminProductsPage() {
             添加、编辑和管理您的产品库存 (数据将持久化到Firestore)。
           </p>
         </div>
-        <Button asChild>
-          <Link href="/admin/products/add">
-            <PlusCircle className="mr-2 h-5 w-5" /> 添加新产品
-          </Link>
-        </Button>
+        <div className="flex gap-4">
+          <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2 h-4 w-4" /> 返回仪表盘
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/admin/products/add">
+              <PlusCircle className="mr-2 h-5 w-5" /> 添加新产品
+            </Link>
+          </Button>
+        </div>
       </header>
 
       <Alert variant="default" className="bg-accent/10 border-accent/50 text-accent-foreground">
         <AlertCircle className="h-4 w-4 !text-accent" />
         <AlertTitle className="text-accent">重要提示：Firebase Firestore 集成</AlertTitle>
         <AlertDescription>
-          产品管理功能现在会直接与您的 Firebase Firestore 数据库交互。所有更改（添加、编辑、删除、库存、状态）都将是持久的。请确保您已正确配置 Firebase 并在 `.env.local` 文件中设置了您的 Firebase 项目凭据。同时，为生产环境配置 Firestore 安全规则至关重要。
+          产品管理功能现在会直接与您的 Firebase Firestore 数据库交互。所有更改都将是持久的。
         </AlertDescription>
       </Alert>
 
@@ -209,12 +212,8 @@ export default function AdminProductsPage() {
                           id={`active-switch-${product.id}`}
                           checked={product.isActive}
                           onCheckedChange={() => handleToggleActive(product.id, product.isActive)}
-                          aria-label={product.isActive ? '禁用产品' : '启用产品'}
                         />
-                        <Label htmlFor={`active-switch-${product.id}`} className="sr-only">
-                          {product.isActive ? '激活' : '禁用'}
-                        </Label>
-                         <Badge variant={product.isActive ? 'default' : 'destructive'}>
+                        <Badge variant={product.isActive ? 'default' : 'destructive'}>
                           {product.isActive ? '激活' : '禁用'}
                         </Badge>
                       </div>

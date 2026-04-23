@@ -17,12 +17,12 @@ export default function CartPage() {
         <div className="p-8 bg-secondary/30 rounded-full">
           <ShoppingBag className="w-16 h-16 text-muted-foreground" />
         </div>
-        <h1 className="font-headline text-3xl font-bold text-center">Your Cart is Empty</h1>
+        <h1 className="font-headline text-3xl font-bold text-center">Tu carrito está vacío</h1>
         <p className="text-muted-foreground text-center max-w-md">
-          Looks like you haven't added any scents to your collection yet.
+          Parece que aún no has añadido ninguna fragancia a tu colección.
         </p>
         <Button asChild size="lg" className="bg-accent text-accent-foreground">
-          <Link href="/products">Explore Collection</Link>
+          <Link href="/products">Explorar Colección</Link>
         </Button>
       </div>
     );
@@ -30,7 +30,7 @@ export default function CartPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-headline text-5xl font-bold">Shopping Cart</h1>
+      <h1 className="font-headline text-5xl font-bold">Carrito de Compras</h1>
       
       <div className="grid lg:grid-cols-3 gap-10 items-start">
         {/* Cart Items List */}
@@ -84,19 +84,19 @@ export default function CartPage() {
         {/* Order Summary */}
         <Card className="shadow-xl bg-card border-none">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Order Summary</CardTitle>
+            <CardTitle className="font-headline text-2xl">Resumen del Pedido</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Items ({totalItems})</span>
+              <span className="text-muted-foreground">Productos ({totalItems})</span>
               <span>${totalPrice.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Shipping</span>
-              <span className="text-primary font-medium">Free</span>
+              <span className="text-muted-foreground">Envío</span>
+              <span className="text-primary font-medium">Gratis</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Estimated Tax</span>
+              <span className="text-muted-foreground">Impuestos Estimados</span>
               <span>$0.00</span>
             </div>
             <Separator />
@@ -106,11 +106,11 @@ export default function CartPage() {
             </div>
             <Button asChild className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 mt-6" size="lg">
               <Link href="/checkout">
-                Proceed to Checkout <ArrowRight className="ml-2 h-5 w-5" />
+                Continuar al Pago <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <p className="text-[10px] text-center text-muted-foreground mt-4 italic">
-              All prices include VAT where applicable.
+              Todos los precios incluyen IVA cuando corresponde.
             </p>
           </CardContent>
         </Card>

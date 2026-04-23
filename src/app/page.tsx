@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ProductCard from "@/components/products/product-card";
@@ -19,28 +18,28 @@ const heroSlides = [
   {
     imageUrl: "https://picsum.photos/seed/shibel-hero1/1200/600",
     imageHint: "elegant perfume display",
-    altText: "Elegant display of shibel perfumes",
+    altText: "Exhibición elegante de perfumes shibel",
     title: "shibel",
-    description: "Discover Your Signature Scent. Explore our curated collection of exquisite perfumes.",
-    buttonText: "Explore Collection",
+    description: "Descubre tu fragancia insignia. Explora nuestra colección curada de perfumes exquisitos.",
+    buttonText: "Explorar Colección",
     buttonLink: "/products",
   },
   {
     imageUrl: "https://picsum.photos/seed/shibel-hero2/1200/600",
     imageHint: "fragrance ingredients",
-    altText: "Natural ingredients used in perfumes",
-    title: "Pure Ingredients, Pure Luxury",
-    description: "Crafted from the finest botanicals and essences from around the world.",
-    buttonText: "Learn More",
+    altText: "Ingredientes naturales utilizados en perfumes",
+    title: "Ingredientes Puros, Lujo Puro",
+    description: "Elaborados con los mejores botánicos y esencias de todo el mundo.",
+    buttonText: "Saber más",
     buttonLink: "/about",
   },
   {
     imageUrl: "https://picsum.photos/seed/shibel-hero3/1200/600",
     imageHint: "luxury scent bottle",
-    altText: "A luxurious perfume bottle",
-    title: "New Arrivals",
-    description: "Experience the latest additions to our exclusive fragrance line.",
-    buttonText: "Shop New",
+    altText: "Una lujosa botella de perfume",
+    title: "Nuevas Llegadas",
+    description: "Experimenta las últimas adiciones a nuestra exclusiva línea de fragancias.",
+    buttonText: "Comprar Novedades",
     buttonLink: "/products?sort=newest",
   },
 ];
@@ -48,21 +47,21 @@ const heroSlides = [
 const inspirationImages = [
   {
     src: "https://picsum.photos/seed/shibel-insp1/800/600",
-    alt: "Perfume lifestyle image 1",
+    alt: "Imagen de estilo de vida de perfume 1",
     hint: "perfume lifestyle",
-    caption: "Elegance in Every Drop",
+    caption: "Elegancia en Cada Gota",
   },
   {
     src: "https://picsum.photos/seed/shibel-insp2/800/600",
-    alt: "Perfume lifestyle image 2",
+    alt: "Imagen de estilo de vida de perfume 2",
     hint: "scent bottle",
-    caption: "Crafted for You",
+    caption: "Creado para Ti",
   },
   {
     src: "https://picsum.photos/seed/shibel-insp3/800/600",
-    alt: "Perfume lifestyle image 3",
+    alt: "Imagen de estilo de vida de perfume 3",
     hint: "fragrance notes",
-    caption: "A Symphony of Scents",
+    caption: "Una Sinfonía de Aromas",
   },
 ];
 
@@ -118,7 +117,7 @@ export default async function HomePage() {
 
       {/* Browse by Scent Profile Section */}
       <section>
-        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Explore Our Scents</h2>
+        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Explora Nuestros Aromas</h2>
         <div className="flex flex-wrap justify-center gap-4">
           {uniqueScentProfiles.map((profile) => (
             <Button key={profile} variant="outline" size="lg" asChild className="border-primary text-primary hover:bg-primary/10 hover:text-primary-focus">
@@ -132,7 +131,7 @@ export default async function HomePage() {
 
       {/* Featured Inspiration Section */}
       <section>
-        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Featured Inspiration</h2>
+        <h2 className="font-headline text-4xl font-semibold text-center mb-10">Inspiración Destacada</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {inspirationImages.map((img, index) => (
             <div key={index} className="group relative overflow-hidden rounded-lg shadow-lg aspect-w-4 aspect-h-3 h-[400px]">
@@ -170,7 +169,7 @@ export default async function HomePage() {
             <div className="text-center mt-8">
               <Button asChild variant="outline">
                 <Link href={`/products?filter_category=${encodeURIComponent(category.name)}`}>
-                  View All {category.name} <ArrowRight className="ml-2 h-4 w-4" />
+                  Ver todo en {category.name} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </div>

@@ -10,13 +10,12 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Mail, Send, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
 
 const contactSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
-  subject: z.string().min(5, { message: 'Subject must be at least 5 characters.' }),
-  message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
+  name: z.string().min(2, { message: 'El nombre debe tener al menos 2 caracteres.' }),
+  email: z.string().email({ message: 'Por favor, introduce un correo electrónico válido.' }),
+  subject: z.string().min(5, { message: 'El asunto debe tener al menos 5 caracteres.' }),
+  message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -37,13 +36,11 @@ export default function ContactForm() {
 
   const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
     setIsLoading(true);
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log('Contact form submitted:', data);
     setIsLoading(false);
     toast({
-      title: 'Message Sent!',
-      description: "Thanks for reaching out. We'll get back to you soon.",
+      title: '¡Mensaje Enviado!',
+      description: "Gracias por contactarnos. Nos pondremos en contacto contigo pronto.",
     });
     form.reset();
   };
@@ -55,10 +52,10 @@ export default function ContactForm() {
           <CardHeader>
             <CardTitle className="font-headline text-2xl flex items-center">
               <Mail className="mr-2 h-6 w-6 text-accent" />
-              Send Us a Message
+              Envíanos un Mensaje
             </CardTitle>
             <CardDescription>
-              Fill out the form below and we&apos;ll get back to you as soon as possible.
+              Completa el siguiente formulario y te responderemos lo antes posible.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -67,9 +64,9 @@ export default function ContactForm() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Full Name</FormLabel>
+                  <FormLabel className="font-semibold">Nombre Completo</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your Name" {...field} />
+                    <Input placeholder="Tu Nombre" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -80,9 +77,9 @@ export default function ContactForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Email Address</FormLabel>
+                  <FormLabel className="font-semibold">Correo Electrónico</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="your@email.com" {...field} />
+                    <Input type="email" placeholder="tu@email.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -93,9 +90,9 @@ export default function ContactForm() {
               name="subject"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Subject</FormLabel>
+                  <FormLabel className="font-semibold">Asunto</FormLabel>
                   <FormControl>
-                    <Input placeholder="Reason for contacting" {...field} />
+                    <Input placeholder="Motivo del contacto" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -106,9 +103,9 @@ export default function ContactForm() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Message</FormLabel>
+                  <FormLabel className="font-semibold">Mensaje</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Your message..." rows={5} {...field} />
+                    <Textarea placeholder="Tu mensaje..." rows={5} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -120,11 +117,11 @@ export default function ContactForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Sending...
+                  Enviando...
                 </>
               ) : (
                 <>
-                  <Send className="mr-2 h-4 w-4" /> Send Message
+                  <Send className="mr-2 h-4 w-4" /> Enviar Mensaje
                 </>
               )}
             </Button>

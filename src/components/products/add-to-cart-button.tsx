@@ -17,17 +17,17 @@ export default function AddToCartButton({ product }: AddToCartButtonProps) {
   const handleAddToCart = () => {
     addToCart(product, 1);
     toast({
-      title: "已添加到购物车",
-      description: `${product.name} 已添加到您的购物车。`,
+      title: "Añadido al carrito",
+      description: `${product.name} se ha añadido a tu carrito.`,
     });
   };
 
   const isDisabled = product.stock === 0 || !product.isActive;
-  let buttonText = 'Add to Cart';
+  let buttonText = 'Añadir al Carrito';
   if (product.stock === 0) {
-    buttonText = '缺货';
+    buttonText = 'Agotado';
   } else if (!product.isActive) {
-    buttonText = '暂不可用';
+    buttonText = 'No disponible';
   }
 
   return (
