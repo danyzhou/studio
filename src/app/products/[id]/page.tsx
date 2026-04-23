@@ -1,16 +1,16 @@
-
-import { getProductById, getAllProducts } from '@/lib/mock-data'; 
+import { getProductById, getAllProducts, getProductsByCategory } from '@/lib/mock-data'; 
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import StarRating from '@/components/products/star-rating';
 import ReviewCard from '@/components/products/review-card';
-import { ChevronLeft, AlertCircle } from 'lucide-react';
+import { ChevronLeft, AlertCircle, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from '@/components/ui/button'; 
 import AddToCartButton from '@/components/products/add-to-cart-button'; 
+import ProductCard from '@/components/products/product-card';
 
 interface ProductDetailPageProps {
   params: { id: string };
@@ -43,132 +43,199 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     );
   }
 
+  // 获取相关产品（相同香型或品牌）
+  const allProducts = await getAllProducts();
+  const relatedProducts = allProducts
+    .filter(p => p.id !== product.id && p.isActive && (
+      p.brand === product.brand || 
+      p.scentProfile.some(profile => product.scentProfile.includes(profile))
+    ))
+    .slice(0, 3);
+
   const averageRating = product.reviews && product.reviews.length > 0
     ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 pb-20">
       <Button variant="outline" asChild className="mb-6">
         <Link href="/products">
           <ChevronLeft className="mr-2 h-4 w-4" /> Back to Products
         </Link>
       </Button>
 
-      <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-start">
+      <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-start">
         {/* Product Image */}
-        <Card className="overflow-hidden shadow-xl">
-          <div className="aspect-[4/5] relative w-full">
-            <Image
-              src={product.imageUrl || 'https://placehold.co/600x800.png?text=Image+Not+Available'}
-              alt={product.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              priority
-              data-ai-hint={product.imageHint || "perfume bottle"}
-            />
+        <div className="space-y-4">
+          <Card className="overflow-hidden shadow-2xl border-none">
+            <div className="aspect-[4/5] relative w-full">
+              <Image
+                src={product.imageUrl || 'https://placehold.co/600x800.png?text=Image+Not+Available'}
+                alt={product.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform hover:scale-105 duration-700"
+                priority
+                data-ai-hint={product.imageHint || "perfume bottle"}
+              />
+            </div>
+          </Card>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-center gap-2 p-3 bg-secondary/30 rounded-lg text-xs font-medium">
+              <Truck className="h-4 w-4 text-primary" /> Free Standard Delivery
+            </div>
+            <div className="flex items-center gap-2 p-3 bg-secondary/30 rounded-lg text-xs font-medium">
+              <ShieldCheck className="h-4 w-4 text-primary" /> 100% Authentic Guarantee
+            </div>
           </div>
-        </Card>
+        </div>
 
         {/* Product Info */}
-        <div className="space-y-6">
+        <div className="space-y-8">
           <header>
-            <p className="text-sm uppercase tracking-wider text-accent font-semibold mb-1">{product.brand}</p>
-            <h1 className="font-headline text-5xl font-bold mb-2">{product.name}</h1>
+            <p className="text-sm uppercase tracking-widest text-accent font-bold mb-2">{product.brand}</p>
+            <h1 className="font-headline text-6xl font-bold mb-4 leading-tight">{product.name}</h1>
             {product.reviews && product.reviews.length > 0 && (
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-3 mb-4">
                 <StarRating rating={averageRating} />
-                <span className="text-sm text-muted-foreground">({product.reviews.length} reviews)</span>
+                <span className="text-sm text-muted-foreground font-medium">({product.reviews.length} reviews)</span>
               </div>
             )}
-            <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex flex-wrap gap-2 mb-6">
               {product.scentProfile?.map(profile => (
-                <Badge key={profile} variant="secondary">{profile}</Badge>
+                <Badge key={profile} variant="secondary" className="px-3 py-1">{profile}</Badge>
               ))}
             </div>
-            <p className="text-3xl font-semibold text-accent">${product.price.toFixed(2)}</p>
+            <p className="text-4xl font-bold text-accent">${product.price.toFixed(2)}</p>
           </header>
 
-          <p className="text-lg leading-relaxed">{product.longDescription || product.description}</p>
+          <div className="prose prose-neutral">
+             <p className="text-lg leading-relaxed text-muted-foreground">{product.longDescription || product.description}</p>
+          </div>
 
-          <AddToCartButton product={{ id: product.id, name: product.name, stock: product.stock, isActive: product.isActive }} />
+          <div className="space-y-4">
+            <AddToCartButton product={product} />
+            
+            {!product.isActive && (
+              <p className="text-sm text-destructive text-center font-medium bg-destructive/10 p-2 rounded">此产品当前不可用。</p>
+            )}
+            {product.isActive && product.stock < 10 && product.stock > 0 && (
+               <p className="text-sm text-destructive text-center font-bold">Low Stock: Only {product.stock} items left!</p>
+            )}
+             {product.isActive && product.stock === 0 && (
+               <p className="text-sm text-destructive text-center font-bold bg-destructive/10 p-2 rounded">Out of Stock</p>
+            )}
+          </div>
+
+          <Separator />
           
-          {!product.isActive && (
-            <p className="text-sm text-destructive text-center font-medium">此产品当前不可用。</p>
-          )}
-          {product.isActive && product.stock < 10 && product.stock > 0 && (
-             <p className="text-sm text-destructive text-center">仅剩 {product.stock} 件库存!</p>
-          )}
-           {product.isActive && product.stock === 0 && (
-             <p className="text-sm text-destructive text-center">已售罄</p>
-          )}
-
+          {/* Notes Preview */}
+          <div className="grid grid-cols-3 gap-4 text-center">
+            {product.topNotes?.[0] && (
+              <div>
+                <p className="text-[10px] uppercase text-muted-foreground font-bold">Top Note</p>
+                <p className="text-sm font-medium">{product.topNotes[0]}</p>
+              </div>
+            )}
+            {product.heartNotes?.[0] && (
+              <div>
+                <p className="text-[10px] uppercase text-muted-foreground font-bold">Heart Note</p>
+                <p className="text-sm font-medium">{product.heartNotes[0]}</p>
+              </div>
+            )}
+            {product.baseNotes?.[0] && (
+              <div>
+                <p className="text-[10px] uppercase text-muted-foreground font-bold">Base Note</p>
+                <p className="text-sm font-medium">{product.baseNotes[0]}</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       <Separator />
 
       {/* Scent Notes & Ingredients */}
-      <div className="grid md:grid-cols-2 gap-8">
-        <Card>
+      <div className="grid md:grid-cols-2 gap-10">
+        <Card className="border-none shadow-lg bg-secondary/10">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Scent Pyramid</CardTitle>
+            <CardTitle className="font-headline text-3xl font-bold">Scent Pyramid</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-6">
             {product.topNotes && product.topNotes.length > 0 ? (
-              <div>
-                <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Top Notes</h4>
-                <p>{product.topNotes.join(', ')}</p>
+              <div className="space-y-1">
+                <h4 className="font-bold text-xs uppercase tracking-widest text-accent">Top Notes</h4>
+                <p className="text-lg">{product.topNotes.join(', ')}</p>
               </div>
             ) : null}
             {product.heartNotes && product.heartNotes.length > 0 ? (
-              <div>
-                <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Heart Notes</h4>
-                <p>{product.heartNotes.join(', ')}</p>
+              <div className="space-y-1">
+                <h4 className="font-bold text-xs uppercase tracking-widest text-accent">Heart Notes</h4>
+                <p className="text-lg">{product.heartNotes.join(', ')}</p>
               </div>
             ) : null}
             {product.baseNotes && product.baseNotes.length > 0 ? (
-              <div>
-                <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Base Notes</h4>
-                <p>{product.baseNotes.join(', ')}</p>
+              <div className="space-y-1">
+                <h4 className="font-bold text-xs uppercase tracking-widest text-accent">Base Notes</h4>
+                <p className="text-lg">{product.baseNotes.join(', ')}</p>
               </div>
             ) : null}
              {(!product.topNotes || product.topNotes.length === 0) && 
               (!product.heartNotes || product.heartNotes.length === 0) && 
               (!product.baseNotes || product.baseNotes.length === 0) && (
-                <p className="text-muted-foreground text-sm">香调信息不可用。</p>
+                <p className="text-muted-foreground">香调信息不可用。</p>
              )}
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-none shadow-lg">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Ingredients</CardTitle>
+            <CardTitle className="font-headline text-3xl font-bold">Ingredients</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground leading-relaxed">
               {product.ingredients && product.ingredients.length > 0 ? product.ingredients.join(', ') : '成分信息不可用。'}
+            </p>
+            <p className="text-[10px] mt-6 text-muted-foreground/60 italic">
+              shibel lists ingredients for all of its products. Please refer to the package for the most up-to-date list.
             </p>
           </CardContent>
         </Card>
       </div>
+
+      <Separator />
+
+      {/* Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="space-y-8">
+          <h2 className="font-headline text-4xl font-bold text-center">You May Also Like</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+            {relatedProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
       
       <Separator />
 
       {/* Customer Reviews Section */}
-      <section>
-        <h2 className="font-headline text-3xl font-semibold mb-6">Customer Reviews</h2>
+      <section className="max-w-4xl mx-auto">
+        <div className="flex justify-between items-end mb-10">
+          <h2 className="font-headline text-4xl font-bold">Reviews</h2>
+          <Button variant="outline">Write a Review</Button>
+        </div>
         {product.reviews && product.reviews.length > 0 ? (
-          <div className="space-y-6">
+          <div className="grid gap-6">
             {product.reviews.map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">此产品暂无评论。</p>
+          <div className="text-center py-10 bg-secondary/20 rounded-xl border border-dashed border-border">
+            <p className="text-muted-foreground">No reviews yet. Be the first to share your thoughts!</p>
+          </div>
         )}
       </section>
     </div>
   );
 }
-```

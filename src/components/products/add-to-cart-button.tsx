@@ -1,24 +1,23 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@/types";
 import { ShoppingBag } from "lucide-react";
+import { useCart } from "@/context/cart-context";
 
 interface AddToCartButtonProps {
-  product: Pick<Product, 'id' | 'name' | 'stock' | 'isActive'>;
+  product: Product;
 }
 
 export default function AddToCartButton({ product }: AddToCartButtonProps) {
   const { toast } = useToast();
+  const { addToCart } = useCart();
 
   const handleAddToCart = () => {
-    // In a real application, you would add the product to a cart state (e.g., Context, Zustand, Redux)
-    // and potentially make an API call.
-    console.log(`Product ${product.name} (ID: ${product.id}) added to cart (simulated).`);
+    addToCart(product, 1);
     toast({
-      title: "已添加到购物车 (模拟)",
+      title: "已添加到购物车",
       description: `${product.name} 已添加到您的购物车。`,
     });
   };

@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import SiteLayout from '@/components/layout/site-layout';
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { CartProvider } from '@/context/cart-context';
 
 export const metadata: Metadata = {
   title: 'shibel',
@@ -24,10 +25,12 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <ThemeProvider>
-          <SiteLayout>
-            {children}
-          </SiteLayout>
-          <Toaster />
+          <CartProvider>
+            <SiteLayout>
+              {children}
+            </SiteLayout>
+            <Toaster />
+          </CartProvider>
         </ThemeProvider>
       </body>
     </html>

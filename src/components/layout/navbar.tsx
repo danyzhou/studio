@@ -1,11 +1,11 @@
-
 "use client";
 
 import Link from 'next/link';
-import { SprayCan, Menu, X, Globe } from 'lucide-react';
+import { SprayCan, Menu, X, Globe, ShoppingCart, Search } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from 'react';
+import { useCart } from '@/context/cart-context';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
+import { Badge } from '@/components/ui/badge';
+import { useRouter } from 'next/navigation';
 
 interface NavItem {
   href: string;
@@ -57,12 +59,12 @@ const Navbar = () => {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguages>('en');
+  const { totalItems } = useCart();
+  const router = useRouter();
 
   const handleLanguageChange = (lang: string) => {
     if (['en', 'es', 'zh', 'fr', 'de'].includes(lang)) {
       setCurrentLanguage(lang as SupportedLanguages);
-      console.log(`Language changed to: ${lang}`);
-      // In a real app: router.push(pathname, { locale: lang });
     }
   };
 
@@ -115,31 +117,44 @@ const Navbar = () => {
                 {getLabel(item.labelKey)}
               </Link>
             ))}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-primary-foreground hover:text-accent px-2">
-                  <Globe className="h-5 w-5 mr-1" />
-                  {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || languageSwitcherLabels[currentLanguage]}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <LanguageSwitcherItems />
-              </DropdownMenuContent>
-            </DropdownMenu>
+            
+            <div className="flex items-center space-x-2 ml-4">
+              <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent" onClick={() => router.push('/products')}>
+                <Search className="h-5 w-5" />
+              </Button>
+              
+              <Link href="/cart" className="relative group p-2">
+                <ShoppingCart className="h-6 w-6 text-primary-foreground group-hover:text-accent transition-colors" />
+                {totalItems > 0 && (
+                  <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 min-w-[1.25rem] h-5 flex items-center justify-center bg-accent text-accent-foreground text-[10px]">
+                    {totalItems}
+                  </Badge>
+                )}
+              </Link>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="text-primary-foreground hover:text-accent px-2">
+                    <Globe className="h-5 w-5 mr-1" />
+                    {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || languageSwitcherLabels[currentLanguage]}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <LanguageSwitcherItems />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </nav>
 
           <div className="md:hidden flex items-center">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent mr-2">
-                  <Globe className="h-5 w-5" />
-                  <span className="sr-only">Change language</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <LanguageSwitcherItems />
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Link href="/cart" className="relative mr-4 p-2">
+                <ShoppingCart className="h-6 w-6 text-primary-foreground" />
+                {totalItems > 0 && (
+                  <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 min-w-[1.25rem] h-5 flex items-center justify-center bg-accent text-accent-foreground text-[10px]">
+                    {totalItems}
+                  </Badge>
+                )}
+            </Link>
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
@@ -148,6 +163,7 @@ const Navbar = () => {
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] bg-primary text-primary-foreground p-6">
+                {/* ... existing mobile sheet content ... */}
                 <div className="flex justify-between items-center mb-8">
                     <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <SprayCan className="h-7 w-7 text-accent" />
