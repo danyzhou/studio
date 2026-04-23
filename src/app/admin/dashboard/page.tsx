@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -51,7 +52,7 @@ export default function AdminDashboardPage() {
             欢迎回到 <span className="text-primary font-bold">shibel</span> 控制面板
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2">
            <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/5" onClick={handleSeedData} disabled={isSeeding}>
             {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Database className="mr-2 h-4 w-4" />}
             重置演示数据
@@ -64,8 +65,8 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      {/* Stats Overview */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {/* Stats Overview - Responsive Grid */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border-none shadow-sm bg-primary/5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">总销售额 (模拟)</CardTitle>
@@ -155,8 +156,8 @@ export default function AdminDashboardPage() {
             <CardDescription>无需重写代码，一键切换全站色彩风格。</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-3 justify-center mb-4">
-              {themes.slice(0, 5).map(t => (
+            <div className="flex gap-2 justify-center mb-4 flex-wrap">
+              {themes.map(t => (
                 <button 
                   key={t.id} 
                   onClick={() => setTheme(t.id as any)} 
@@ -174,32 +175,32 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      <Card className="border-none shadow-lg bg-gradient-to-br from-card to-muted/20 overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
+      <Card className="border-none shadow-lg bg-gradient-to-br from-card to-muted/20 overflow-hidden relative">
+        <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
            <Palette className="w-40 h-40" />
         </div>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            高级主题管理面板
+            品牌色彩实验室
           </CardTitle>
           <CardDescription>为您的店铺选择一套最符合当下促销氛围的色彩组合。</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mt-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-4">
             {themes.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id as any)}
                 className={cn(
-                  "relative flex flex-col items-center gap-4 p-6 rounded-2xl border-2 transition-all group",
+                  "relative flex flex-col items-center gap-3 p-4 rounded-2xl border-2 transition-all group",
                   theme === t.id ? "border-primary bg-primary/5 shadow-inner scale-105" : "border-transparent bg-background hover:bg-muted/50"
                 )}
               >
-                <div className={cn("w-16 h-16 rounded-full shadow-2xl transition-transform group-hover:scale-110", t.color)} />
-                <span className="text-sm font-bold">{t.name}</span>
+                <div className={cn("w-12 h-12 rounded-full shadow-lg transition-transform group-hover:scale-110", t.color)} />
+                <span className="text-xs font-bold">{t.name}</span>
                 {theme === t.id && (
-                  <div className="absolute top-3 right-3 bg-primary text-white p-1 rounded-full">
-                    <Check className="h-4 w-4" />
+                  <div className="absolute top-2 right-2 bg-primary text-white p-1 rounded-full">
+                    <Check className="h-3 w-3" />
                   </div>
                 )}
               </button>
