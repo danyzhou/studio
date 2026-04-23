@@ -181,6 +181,36 @@ const initialProductsData: Omit<Product, 'id'>[] = [
     stock: 15,
     isActive: true,
     reviews: []
+  },
+  {
+    name: 'Desert Whisper',
+    brand: 'Arid Essence',
+    description: 'Warm amber and smoky oud transport you to desert dunes.',
+    price: 120.00,
+    imageUrl: images.p2,
+    imageHint: 'desert perfume',
+    scentProfile: ['Oriental', 'Woody'],
+    topNotes: ['Saffron', 'Cardamom'],
+    heartNotes: ['Rose', 'Patchouli'],
+    baseNotes: ['Oud', 'Amber', 'Vanilla'],
+    stock: 8,
+    isActive: true,
+    reviews: []
+  },
+  {
+    name: 'Kyoto Tea',
+    brand: 'Zen Fragrances',
+    description: 'A calming blend of green tea, citrus, and light woods.',
+    price: 65.50,
+    imageUrl: images.p3,
+    imageHint: 'tea perfume',
+    scentProfile: ['Fresh', 'Green', 'Aromatic'],
+    topNotes: ['Lemon', 'Mandarin'],
+    heartNotes: ['Green Tea', 'Jasmine'],
+    baseNotes: ['Cedarwood', 'Musk'],
+    stock: 20,
+    isActive: true,
+    reviews: []
   }
 ];
 
