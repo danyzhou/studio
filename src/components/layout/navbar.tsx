@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from 'react';
 import { useCart } from '@/context/cart-context';
+import { useLanguage, type Language } from '@/context/language-context';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,16 +28,8 @@ interface NavItem {
 const navLabels = {
   home: { en: 'Home', es: 'Inicio', zh: '首页', fr: 'Accueil', de: 'Startseite' },
   products: { en: 'Products', es: 'Productos', zh: '产品', fr: 'Produits', de: 'Produkte' },
-  recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlaciones' },
+  recommendations: { en: 'Recommendations', es: 'Recomendaciones', zh: '推荐', fr: 'Recommandations', de: 'Empfehlungen' },
   contact: { en: 'Contact', es: 'Contacto', zh: '联系我们', fr: 'Contact', de: 'Kontakt' },
-};
-
-const brandTitleLabels = {
-  en: 'shibel',
-  es: 'shibel',
-  zh: 'shibel',
-  fr: 'shibel',
-  de: 'shibel',
 };
 
 const languageSwitcherLabels = {
@@ -47,8 +40,6 @@ const languageSwitcherLabels = {
   de: 'Sprache',
 };
 
-type SupportedLanguages = 'en' | 'es' | 'zh' | 'fr' | 'de';
-
 const Navbar = () => {
   const navItems: NavItem[] = [
     { href: '/', labelKey: 'home' },
@@ -58,17 +49,15 @@ const Navbar = () => {
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguages>('es'); // Predeterminado a Español
+  const { language, setLanguage } = useLanguage();
   const { totalItems } = useCart();
   const router = useRouter();
 
   const handleLanguageChange = (lang: string) => {
-    if (['en', 'es', 'zh', 'fr', 'de'].includes(lang)) {
-      setCurrentLanguage(lang as SupportedLanguages);
-    }
+    setLanguage(lang as Language);
   };
 
-  const languageOptions: { value: SupportedLanguages; label: string }[] = [
+  const languageOptions: { value: Language; label: string }[] = [
     { value: 'en', label: 'English (US)' },
     { value: 'es', label: 'Español' },
     { value: 'zh', label: '中文 (简体)' },
@@ -76,25 +65,9 @@ const Navbar = () => {
     { value: 'de', label: 'Deutsch' },
   ];
 
-  const LanguageSwitcherItems = () => (
-    <DropdownMenuRadioGroup value={currentLanguage} onValueChange={handleLanguageChange}>
-      <DropdownMenuLabel>{languageSwitcherLabels[currentLanguage]}</DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      {languageOptions.map((lang) => (
-        <DropdownMenuRadioItem key={lang.value} value={lang.value}>
-          {lang.label}
-        </DropdownMenuRadioItem>
-      ))}
-    </DropdownMenuRadioGroup>
-  );
-
   const getLabel = (labelKey: keyof typeof navLabels) => {
-    return navLabels[labelKey]?.[currentLanguage] || navLabels[labelKey]?.['en'] || labelKey.toString();
+    return navLabels[labelKey]?.[language] || navLabels[labelKey]?.['en'] || labelKey.toString();
   };
-  
-  const getBrandTitle = () => {
-    return brandTitleLabels[currentLanguage] || brandTitleLabels['en'];
-  }
 
   return (
     <header className="bg-primary shadow-md sticky top-0 z-50">
@@ -103,7 +76,7 @@ const Navbar = () => {
           <Link href="/" className="flex items-center space-x-2">
             <SprayCan className="h-8 w-8 text-accent" />
             <span className="font-headline text-3xl font-bold text-accent-foreground">
-              {getBrandTitle()}
+              shibel
             </span>
           </Link>
           
@@ -136,11 +109,19 @@ const Navbar = () => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="text-primary-foreground hover:text-accent px-2">
                     <Globe className="h-5 w-5 mr-1" />
-                    {languageOptions.find(l => l.value === currentLanguage)?.label.split(' ')[0] || languageSwitcherLabels[currentLanguage]}
+                    {languageOptions.find(l => l.value === language)?.label.split(' ')[0] || languageSwitcherLabels[language]}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
-                  <LanguageSwitcherItems />
+                  <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
+                    <DropdownMenuLabel>{languageSwitcherLabels[language]}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {languageOptions.map((lang) => (
+                      <DropdownMenuRadioItem key={lang.value} value={lang.value}>
+                        {lang.label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -159,7 +140,7 @@ const Navbar = () => {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
                   <Menu className="h-6 w-6" />
-                  <span className="sr-only">Abrir menú</span>
+                  <span className="sr-only">Menu</span>
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] bg-primary text-primary-foreground p-6">
@@ -167,13 +148,13 @@ const Navbar = () => {
                     <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <SprayCan className="h-7 w-7 text-accent" />
                         <span className="font-headline text-2xl font-bold text-accent-foreground">
-                           {getBrandTitle()}
+                           shibel
                         </span>
                     </Link>
                     <SheetClose asChild>
                          <Button variant="ghost" size="icon" className="text-primary-foreground hover:text-accent">
                             <X className="h-6 w-6" />
-                            <span className="sr-only">Cerrar menú</span>
+                            <span className="sr-only">Close</span>
                         </Button>
                     </SheetClose>
                 </div>

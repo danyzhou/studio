@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import SiteLayout from '@/components/layout/site-layout';
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { CartProvider } from '@/context/cart-context';
+import { LanguageProvider } from '@/context/language-context';
 
 export const metadata: Metadata = {
   title: 'shibel',
@@ -24,14 +25,16 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <ThemeProvider>
-          <CartProvider>
-            <SiteLayout>
-              {children}
-            </SiteLayout>
-            <Toaster />
-          </CartProvider>
-        </ThemeProvider>
+        <LanguageProvider>
+          <ThemeProvider>
+            <CartProvider>
+              <SiteLayout>
+                {children}
+              </SiteLayout>
+              <Toaster />
+            </CartProvider>
+          </ThemeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );
