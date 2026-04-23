@@ -1,3 +1,4 @@
+
 import type { Product, NewProductData, Review, SiteSettings } from '@/types';
 import { db } from './firebase';
 import {
@@ -159,173 +160,37 @@ export const getUniqueScentProfiles = async (): Promise<string[]> => {
   return Array.from(new Set(products.flatMap(p => p.scentProfile))).sort();
 };
 
-export const productCategories = [
-  { name: "Floral Bouquets", profiles: ["Floral", "Rose", "Lavender"] },
-  { name: "Fresh & Zesty", profiles: ["Fresh", "Citrus", "Green", "Aquatic", "Aromatic"] },
-  { name: "Warm & Spicy Woods", profiles: ["Woody", "Spicy", "Amber", "Oud", "Sandalwood"] },
-  { name: "Mysterious Orientals", profiles: ["Oriental", "Exotic"] },
-];
-
-const initialProductsData: Omit<Product, 'id'>[] = [
-  {
-    name: 'Ephemeral Bloom',
-    brand: 'shibel Signature',
-    description: 'A delicate floral scent with a hint of morning dew.',
-    longDescription: 'Ephemeral Bloom captures the fleeting beauty of a spring garden at dawn, combining white lilies with a touch of crisp citrus.',
-    price: 75.99,
-    imageUrl: images.p1,
-    imageHint: 'floral perfume',
-    scentProfile: ['Floral', 'Fresh'],
-    topNotes: ['Bergamot', 'Water Lily'],
-    heartNotes: ['Peony', 'Rose'],
-    baseNotes: ['White Musk'],
-    stock: 15,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Desert Whisper',
-    brand: 'Arid Essence',
-    description: 'Warm amber and smoky oud transport you to desert dunes.',
-    price: 120.00,
-    imageUrl: images.p2,
-    imageHint: 'desert perfume',
-    scentProfile: ['Oriental', 'Woody'],
-    topNotes: ['Saffron', 'Cardamom'],
-    heartNotes: ['Rose', 'Patchouli'],
-    baseNotes: ['Oud', 'Amber', 'Vanilla'],
-    stock: 8,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Kyoto Tea',
-    brand: 'Zen Fragrances',
-    description: 'A calming blend of green tea, citrus, and light woods.',
-    price: 65.50,
-    imageUrl: images.p3,
-    imageHint: 'tea perfume',
-    scentProfile: ['Fresh', 'Green', 'Aromatic'],
-    topNotes: ['Lemon', 'Mandarin'],
-    heartNotes: ['Green Tea', 'Jasmine'],
-    baseNotes: ['Cedarwood', 'Musk'],
-    stock: 20,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Velvet Rose',
-    brand: 'shibel Signature',
-    description: 'Deep, dark Damask rose wrapped in smoky oud wood.',
-    price: 95.00,
-    imageUrl: images.p4,
-    imageHint: 'rose perfume',
-    scentProfile: ['Floral', 'Oriental'],
-    topNotes: ['Clove', 'Pink Pepper'],
-    heartNotes: ['Damask Rose'],
-    baseNotes: ['Oud Wood', 'Praline'],
-    stock: 5,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Silver Birch',
-    brand: 'Forest Soul',
-    description: 'Crisp morning air in a silver birch forest.',
-    price: 82.50,
-    imageUrl: images.p5,
-    imageHint: 'woody perfume',
-    scentProfile: ['Woody', 'Fresh'],
-    topNotes: ['Grapefruit', 'Sea Salt'],
-    heartNotes: ['Birch Leaf', 'Sage'],
-    baseNotes: ['Roasted Oak'],
-    stock: 12,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Citrus Grove',
-    brand: 'Mediterranean Escapes',
-    description: 'Sun-drenched lemon and orange blossoms.',
-    price: 58.00,
-    imageUrl: images.p6,
-    imageHint: 'citrus perfume',
-    scentProfile: ['Citrus', 'Fresh'],
-    topNotes: ['Sicilian Lemon', 'Orange'],
-    heartNotes: ['Neroli', 'Petitgrain'],
-    baseNotes: ['Amberwood'],
-    stock: 18,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Midnight Amber',
-    brand: 'Arid Essence',
-    description: 'A sultry, seductive blend of amber and incense.',
-    price: 110.00,
-    imageUrl: images.p7,
-    imageHint: 'amber perfume',
-    scentProfile: ['Oriental', 'Spicy'],
-    topNotes: ['Incense', 'Bergamot'],
-    heartNotes: ['Labdanum', 'Leather'],
-    baseNotes: ['Amber', 'Patchouli'],
-    stock: 7,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Oceanic Blue',
-    brand: 'Azure Coast',
-    description: 'The refreshing power of a deep sea breeze.',
-    price: 72.00,
-    imageUrl: images.p8,
-    imageHint: 'marine perfume',
-    scentProfile: ['Aquatic', 'Fresh'],
-    topNotes: ['Sea Water', 'Mint'],
-    heartNotes: ['Lavender', 'Rosemary'],
-    baseNotes: ['Cedar', 'Sandalwood'],
-    stock: 25,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Spiced Vanilla',
-    brand: 'Gourmand Delights',
-    description: 'Comforting Madagascar vanilla with a spicy kick.',
-    price: 88.00,
-    imageUrl: images.p9,
-    imageHint: 'vanilla perfume',
-    scentProfile: ['Oriental', 'Gourmand'],
-    topNotes: ['Cinnamon', 'Rum'],
-    heartNotes: ['Vanilla Orchid', 'Cocoa'],
-    baseNotes: ['Vanilla Bean', 'Tonka Bean'],
-    stock: 14,
-    isActive: true,
-    reviews: []
-  },
-  {
-    name: 'Golden Santal',
-    brand: 'Woodland Artisans',
-    description: 'Creamy sandalwood with a touch of leather.',
-    price: 135.00,
-    imageUrl: images.p10,
-    imageHint: 'sandalwood perfume',
-    scentProfile: ['Woody', 'Aromatic'],
-    topNotes: ['Cardamom', 'Violet'],
-    heartNotes: ['Iris', 'Papyrus'],
-    baseNotes: ['Sandalwood', 'Cedarwood', 'Leather'],
-    stock: 6,
-    isActive: true,
-    reviews: []
-  }
-];
-
 export const seedDatabase = async (): Promise<boolean> => {
   try {
     const productsCollection = collection(db, PRODUCTS_COLLECTION);
     const currentDocs = await getDocs(query(productsCollection, firestoreLimit(1)));
     if (!currentDocs.empty) return false;
-    for (const product of initialProductsData) {
+    
+    // 初始化一些演示产品，确保小白用户一进来就有东西看
+    const initialProducts = [
+      {
+        name: 'Ephemeral Bloom',
+        brand: 'shibel Signature',
+        description: 'A delicate floral scent with a hint of morning dew.',
+        price: 75.99,
+        imageUrl: images.p1,
+        scentProfile: ['Floral', 'Fresh'],
+        stock: 15,
+        isActive: true,
+      },
+      {
+        name: 'Desert Whisper',
+        brand: 'Arid Essence',
+        description: 'Warm amber and smoky oud transport you to desert dunes.',
+        price: 120.00,
+        imageUrl: images.p2,
+        scentProfile: ['Oriental', 'Woody'],
+        stock: 8,
+        isActive: true,
+      }
+    ];
+
+    for (const product of initialProducts) {
       await addDoc(productsCollection, { ...product, createdAt: new Date().toISOString() });
     }
     return true;
